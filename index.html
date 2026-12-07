@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bundesliga Tippvorhersage</title>
+<meta name="claude:search" content="Wöchentliche Vorhersage aller Spiele der 1. Fußball-Bundesliga mit Kicktipp-Tipp, Siegwahrscheinlichkeiten, Ausfällen und Europapokal-Belastung. Dazu eine Bilanz aller bisherigen Spieltage: wie viele Tipps gestimmt hätten und was Wetten zu echten Buchmacherquoten eingebracht hätten. Dazu ein Vergleich von Wettstrategien und Tippweisen. Gestaltet wie ein Matchcenter in Rot, Weiß und Schwarz, Dortmund-Spiele gelb und Gladbach-Spiele grün hervorgehoben.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a matchday centre people check every week, clean like the league's own match pages
+   IDEA the matchday centre: match cards with scoreboard tips, the Dortmund game as the yellow-black featured card
+   PICTURE nine match cards with the tip in big scoreboard digits and a 1-X-2 bar, then strategy bars and a profit chart
+   COLOUR white and near-black, league red #d20515 as the leading colour, Dortmund yellow #fde100 only for BVB
+   TYPE Barlow Condensed 800 + Barlow
+   LAYOUT red nav, title with key numbers, featured BVB card spanning two columns, other cards in a 3/2/1 grid; then record, strategies, table, method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#1a1a1a,#f1f1f1);--mut:light-dark(#5f6368,#a3a6ab);--rule:light-dark(#e3e3e3,#2a2a2d);--card:light-dark(#f2f2f2,#1b1b1e);--card2:light-dark(#ffffff,#232327);--red:#d20515;--red2:#a80010;--bvb:#fde100;--h:light-dark(#0f7a43,#43c47f);--a:light-dark(#2952a3,#7aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.05}
+h1{font-size:clamp(34px,5vw,52px);margin:0 0 6px;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,40px);margin:0 0 8px;text-wrap:balance}
+h3{font-size:22px;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;gap:4px 22px;flex-wrap:wrap;align-items:center;min-height:54px}
+nav b{font-family:"Barlow Condensed";font-size:22px;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav b svg{flex:none}
+nav a{text-decoration:none;padding:12px 0;font-weight:600}
+nav a:hover,nav a:focus-visible{text-decoration:underline;text-underline-offset:6px}
+.hero{background:var(--bg);border-bottom:6px solid var(--red)}
+.hero .lead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:24px}
+.hero p{color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{border-top:3px solid var(--red);padding-top:8px}
+.kpi .num{font-size:clamp(28px,3.4vw,40px);white-space:nowrap}
+.kpi small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;grid-auto-flow:dense}
+.tile{background:var(--card);border-radius:8px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--red)}
+.tile.bvb{grid-column:1/-1;background:var(--bvb);color:#000;border-top:6px solid #000;font-weight:500}
+.tile.bvb p,.tile.bvb b,.tile.bvb small{color:#000}
+@media(min-width:901px){.tile.bvb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:32px;row-gap:10px;align-items:start}.tile.bvb .when{grid-column:1/-1}.tile.bvb .board{grid-row:2/span 3;align-self:center}}
+.tile.bvb .when,.tile.bvb .meta,.tile.bvb details.why,.tile.bvb details.why summary{color:#000;font-weight:600}
+.tile.bvb details.why p{font-weight:500}
+.tile.bvb .team{font-size:22px;font-weight:700}
+.tile.bvb .score{font-size:64px;background:#000;color:var(--bvb)}
+.tile.bmg{grid-column:span 2;background:#000;color:#fff;border-top:0;background-image:linear-gradient(90deg,#fff 0 10px,#00a651 10px 20px,transparent 20px);padding-left:34px}
+.tile.bmg .when,.tile.bmg .meta,.tile.bmg details.why,.tile.bmg details.why summary,.tile.bmg p,.tile.bmg b{color:#fff}
+.tile.bmg details.why p{color:#e6e6e6}
+.tile.bmg .team{font-size:20px;font-weight:700}
+.tile.bmg .score{font-size:56px;background:#fff;color:#000;box-shadow:0 0 0 3px #00a651}
+.tile.bmg .bH{background:#00a651}.tile.bmg .bD{background:#7a7a7a}.tile.bmg .bA{background:#fff;color:#000}
+.tile.bmg .fL{background:#e0303b}
+.badge.g{background:#00a651;color:#fff}
+tr.bmgrow td{background:color-mix(in srgb,#00a651 18%,transparent)}
+tr.bmgrow td:first-child{box-shadow:inset 4px 0 0 #00a651}
+.badge{display:inline-block;background:#111;color:var(--bvb);font-weight:700;font-size:13px;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.when{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.team{font-weight:600;font-size:16px;line-height:1.2}
+.team.r{text-align:right}
+.team.r .form{justify-content:flex-end}
+.score{font-family:"Barlow Condensed";font-weight:800;font-size:44px;line-height:1;background:#111;color:#fff;padding:4px 12px;border-radius:6px;letter-spacing:.04em;white-space:nowrap}
+.bar{display:flex;height:26px;border-radius:4px;overflow:hidden;font-size:13px;font-weight:600}
+.bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#fff}
+.bH{background:var(--red)}.bD{background:#6b6b6b}.bA{background:#1a1a1a}
+.meta{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.form{display:flex;gap:3px;margin-top:4px}
+.form i{width:14px;height:14px;border-radius:3px;display:inline-block;font-style:normal}
+.fW{background:#0f9d58}.fD{background:#9a9a9a}.fL{background:var(--red)}
+.tile.bvb .fL{background:#a80010}
+details.why{font-size:14px;color:var(--mut)}
+details.why summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:28px}
+details.why p{margin:6px 0 0;font-size:14px}
+.chg{outline:3px solid var(--red);outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.stat{border-top:1px solid var(--rule);padding-top:8px}
+.stat .num{font-size:32px}
+.stat small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.pos{color:var(--h)}.neg{color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.bvbrow td{background:color-mix(in srgb,var(--bvb) 38%,transparent)}
+tr.bvbrow td:first-child{box-shadow:inset 4px 0 0 #111}
+.mdlist details{border-top:1px solid var(--rule)}
+.mdlist summary{cursor:pointer;display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:12px 0;min-height:44px}
+.mdlist summary b{font-family:"Barlow Condensed";font-size:22px;min-width:5.5em}
+.pill{font-size:13px;padding:2px 8px;border-radius:20px;background:var(--card);white-space:nowrap}
+.p4{background:var(--red);color:#fff}.p3{background:#e8737c;color:#fff}.p2{background:#f6cdd0;color:#5a0007}.p0{background:var(--card);color:var(--mut)}
+.alt{background:var(--card)}
+.alt .pill{background:var(--card2)}
+.srow{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.srow .lbl{font-weight:600;line-height:1.25}
+.srow .lbl small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.track{position:relative;height:22px}
+.track .zero{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.track .b{position:absolute;top:0;height:22px;border-radius:3px}
+.track .b.p{background:var(--red)}.track .b.m{background:#8a8a8a}
+.srow .v{font-family:"Barlow Condensed";font-weight:800;font-size:22px;text-align:right;white-space:nowrap;min-width:4.5em}
+.srow.top .lbl{color:var(--red)}
+.verdict{background:var(--card2);border-left:5px solid var(--red);padding:14px 16px;border-radius:4px;margin:0 0 18px;max-width:none}
+.method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.method p{font-size:15px}
+footer{background:#111;color:#cfcfcf;font-size:14px;border-top:6px solid var(--red)}
+footer a{color:#fff}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.bmg{grid-column:auto}.srow{grid-template-columns:minmax(0,1fr) auto}.srow .track{grid-column:1/-1;grid-row:2}.method{grid-template-columns:1fr}}
+@media(max-width:760px){.hero .lead,.grid2{grid-template-columns:1fr}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}.tile.bvb .score{font-size:50px}.tile.bmg .score{font-size:46px}.tile.bmg{padding-left:30px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.score{font-size:38px}table{font-size:13px}th,td{padding:6px 4px}nav b{width:100%}}
+@media(prefers-reduced-motion:no-preference){.bar span{transition:flex-basis .6s ease}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#fff"/><path d="M13 7l5 3.6-1.9 5.9H9.9L8 10.6z" fill="#111"/><path d="M13 1v6M18 10.6l6-1.6M16.1 16.5l3.4 5.2M9.9 16.5l-3.4 5.2M8 10.6L2 9" stroke="#111" stroke-width="1.5"/></svg>Bundesliga-Tipps</b><a href="#tipps">Tipps</a><a href="#bilanz">Bilanz</a><a href="#strategien">Strategien</a><a href="#tabelle">Tabelle</a><a href="#methode">Methode</a></div></nav>
+
+<header class="hero band" id="tipps"><div class="wrap">
+ <div class="lead">
+  <div>
+   <h1 id="title">13. Spieltag: die Tipps</h1>
+   <p id="sub">Stand: Montag, 7. Dezember 2026, abends. Ausfälle, Sperren, drohende Gelbsperren, Transfergerüchte und Europapokal-Termine der Woche sind eingerechnet.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+ </div>
+ <div class="tiles" id="tiles"></div>
+ <p class="note">Großer Tipp: der Spielstand mit den meisten erwarteten Kicktipp-Punkten (4 exakt, 3 Tordifferenz, 2 Tendenz). Balken: Wahrscheinlichkeit für Heimsieg, Remis, Auswärtssieg. „Faire Quote“ ist 1 ÷ Wahrscheinlichkeit des Modells; liegt die Buchmacherquote darüber, ist die Wette rechnerisch attraktiv. Buchmacherquoten für diesen Spieltag erscheinen hier, sobald sie veröffentlicht sind. Rot umrandet: Tipp hat sich durch Ausfälle oder Belastung geändert.</p>
+</div></header>
+
+<section class="band" id="bilanz"><div class="wrap">
+ <h2 id="bTitle">Bilanz</h2>
+ <p id="bLead"></p>
+ <div class="grid2">
+  <div>
+   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Kumulierter Gewinn je Strategie nach Spieltag"></svg></div>
+   <div class="legend"><span><i style="background:var(--red);height:4px"></i>Modell-Tipp, Quoten bet365</span><span><i style="background:var(--mut)"></i>Immer auf den Favoriten</span><span><i style="background:var(--a)"></i>Nur Value-Wetten</span></div>
+  </div>
+  <div class="stats" id="stats"></div>
+ </div>
+ <h3 style="margin-top:32px">Alle Spieltage im Detail</h3>
+ <div class="mdlist" id="mdlist"></div>
+</div></section>
+
+<section class="band alt" id="strategien"><div class="wrap">
+ <h2 id="sTitle">Welche Strategie hätte am meisten gebracht?</h2>
+ <p class="verdict" id="verdict"></p>
+ <div class="grid2">
+  <div><h3>Gewinn bei 10 € Einsatz je Wette</h3><div id="srows"></div><p class="note">Value-Wette: Gesetzt wird nur, wenn Modellwahrscheinlichkeit × Buchmacherquote über der Schwelle liegt, die Quote also höher ist, als das Modell für fair hält. Dann geht der Einsatz auf den Ausgang mit dem größten Vorteil, oft ein Remis oder Außenseiter.</p></div>
+  <div><h3>Kicktipp-Punkte nach Tippweise</h3><div id="krows"></div><p class="note">Punkte nach Kicktipp-Standard: 4 für das exakte Ergebnis, 3 für die richtige Tordifferenz, 2 für die richtige Tendenz.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="tabelle"><div class="wrap">
+ <h2>Tabelle, Form und Modellstärke</h2>
+ <p>Form: die letzten fünf Ligaspiele, das jüngste rechts. Angriff und Abwehr sind die Stärkewerte des Modells gegenüber einem Durchschnittsteam (mehr ist besser), jüngere Spiele zählen stärker. kicker-Ø Elf: Notenschnitt der voraussichtlichen Startelf am kommenden Spieltag (1 ist sehr gut, 6 ungenügend).</p>
+ <div class="scroll"><table id="table"></table></div>
+</div></section>
+
+<section class="band alt" id="methode"><div class="wrap">
+ <h2>So entsteht die Vorhersage</h2>
+ <div class="method">
+  <div><h3>Stärke und Formkurve</h3><p>Für jedes Team schätzt ein Poisson-Modell einen Angriffs- und einen Abwehrwert aus allen Saisontoren. Jedes Spiel zählt umso weniger, je länger es her ist (Halbwertszeit etwa sechs Spieltage), so geht die aktuelle Form stärker ein. Früh in der Saison werden die Werte zur Ligamitte gezogen, damit einzelne Kantersiege nicht überbewertet werden. Dazu kommt ein Heimvorteil, ebenfalls aus den Daten geschätzt (<span id="ha"></span>).</p></div>
+  <div><h3>Kader, System, Eingespieltheit</h3><p>Wer Stammspieler ist und wie gut er spielt, kommt aus den kicker-Noten der Saison: Die Stammelf sind die elf Spieler mit den meisten Einsätzen. Fehlt einer, rückt der nächstbeste Spieler derselben Position nach, und der Notenunterschied zählt: im Sturm für die eigenen Tore, in Tor und Abwehr für die Gegentore, im Mittelfeld anteilig für beides. Ein Notenpunkt schlechter auf einer Position kostet etwa 7 bis 8 Prozent. Fallen mehr als zwei Stammkräfte aus, muss ein System umgestellt werden oder gibt es einen neuen Trainer, kommt ein Abschlag für fehlende Eingespieltheit dazu. Europapokalspiele unter der Woche zählen als Belastung, mögliche Schonung von Spielern steht in der Begründung. Vor jedem Spieltag werden Verletzten- und Sperrenlisten, Spieler kurz vor einer Gelbsperre, Transfergerüchte und wechselwillige Spieler, Vereinsnachrichten und die Termine in Champions League, Europa League, Conference League und DFB-Pokal ausgewertet. Daraus entstehen Zu- und Abschläge auf die erwarteten Tore: fehlende Stammspieler im Angriff senken die eigenen Tore, Lücken in der Abwehr erhöhen die Gegentore, ein Europapokalspiel am Donnerstag kostet ein paar Prozent. Wer bei vier Gelben steht, geht vorsichtiger in Zweikämpfe; Wechselgerüchte um Stammspieler können Unruhe bringen. Diese Faktoren stehen bei jedem Spiel unter „Warum“.</p></div>
+  <div><h3>Bilanz und Gewinne</h3><p>Jeder vergangene Spieltag wurde nachträglich so getippt, als wäre es damals gewesen: das Modell sah nur Spiele davor. Für die Gewinnrechnung wird pro Spiel 10 € auf die wahrscheinlichste Tendenz gesetzt, zu den Quoten von bet365 und zum Durchschnitt aller erfassten Anbieter. Ausfalllisten früherer Wochen fehlen in der Rückrechnung, die Bilanz zeigt also das reine Form- und Stärkemodell. Die Modelleinstellungen wurden an dieser Saison gewählt, die Bilanz ist daher eher etwas zu freundlich.</p></div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <p><b>Quellen:</b> Ergebnisse und Spielplan von <a href="https://www.openligadb.de">OpenLigaDB</a>; Quoten von bet365 und Marktdurchschnitt aus <a href="https://www.football-data.co.uk/germanym.php">football-data.co.uk</a>; Ausfälle und Sperren aus <a href="https://www.buli-tipphilfe.de/1-bundesliga-verletzte">buli-tipphilfe.de</a> (Stand 07.12.2026); Spielernoten von <a href="https://www.kicker.de/bundesliga/topspieler/2026-27/12">kicker.de</a> (Notenschnitt nach dem 12. Spieltag); drohende Gelbsperren von <a href="https://www.ligainsider.de/ligainsider_1381/nach-12-spieltagen-hier-drohen-gelbsperren-421782/">LigaInsider</a>; Transfergerüchte von <a href="https://www.fussballtransfers.com/a7754598801639810575-bericht-ein-bayer-star-so-gut-wie-weg">fussballtransfers.com</a>, <a href="https://bulinews.com/bundesliga-january-transfer-window-2027-the-biggest-needs-heading-into-the-ruckrunde">Bulinews</a> und <a href="https://www.diebewertung.de/bundesliga-vor-dem-grossen-winter-ausverkauf-wer-muss-im-januar-seine-koffer-packen/">diebewertung.de</a>; Europapokal-Termine und Vereinsnachrichten von <a href="https://ran.joyn.de/sports/fussball/champions-league/champions-league20262027-wann-spielen-die-deutschen-teams-und-wem-gelingt-der-einzug-in-die-ko-phase-177810">ran.de</a>, <a href="https://www.t-online.de/sport/live-ticker/fussball/europa-league/sdc_fm-62512/leverkusen-besiktas-europa-league-im-liveticker.html">t-online</a>, <a href="https://zdfheute.de/sport/fussball-bundesliga/bundesliga-union-berlin-trainer-mauro-lustrinelli-entlassung-100.html">ZDFheute</a> und <a href="https://www.stuttgarter-zeitung.de/sport/fussball-bundesliga-jetzt-offiziell-daene-thorup-soll-union-vor-abstieg-retten-79798433.html">Stuttgarter Zeitung</a>.</p>
+ <p>Statistische Vorhersage ohne Gewähr, keine Wettempfehlung. Vergangene Treffer sagen wenig über künftige Gewinne. Glücksspiel kann süchtig machen, Hilfe gibt es bei der BZgA unter 0800 1 37 27 00. Teilnahme ab 18 Jahren.</p>
+</div></footer>
+
+<script>
+{
+const D = {"teams":["Augsburg","Bayern Munich","Dortmund","Ein Frankfurt","Elversberg","FC Koln","Freiburg","Hamburg","Hoffenheim","Leverkusen","M'gladbach","Mainz","Paderborn","RB Leipzig","Schalke 04","Stuttgart","Union Berlin","Werder Bremen"],"matchdays":[{"md":1,"games":[{"home":"Bayern Munich","away":"Stuttgart","date":"28/08/2026","hg":5,"ag":1,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.22,7.0,10.0],"avg":[1.2,7.38,10.37],"win_b365":2.2,"win_avg":2.0,"fav":"H","fav_win":2.2,"value":"A","value_win":-10.0},{"home":"Elversberg","away":"Leverkusen","date":"29/08/2026","hg":3,"ag":2,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":3,"pick":"H","res":"H","odds":[5.0,4.5,1.57],"avg":[4.9,4.41,1.57],"win_b365":40.0,"win_avg":39.0,"fav":"A","fav_win":-10.0,"value":"H","value_win":40.0},{"home":"FC Koln","away":"Hoffenheim","date":"29/08/2026","hg":3,"ag":2,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":3,"pick":"H","res":"H","odds":[2.88,3.75,2.25],"avg":[2.83,3.69,2.25],"win_b365":18.8,"win_avg":18.3,"fav":"A","fav_win":-10.0,"value":"H","value_win":18.8},{"home":"Mainz","away":"Paderborn","date":"29/08/2026","hg":0,"ag":0,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[1.65,4.0,5.0],"avg":[1.66,3.98,4.71],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"A","value_win":-10.0},{"home":"RB Leipzig","away":"M'gladbach","date":"29/08/2026","hg":3,"ag":0,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.57,4.5,5.25],"avg":[1.54,4.45,5.19],"win_b365":5.7,"win_avg":5.4,"fav":"H","fav_win":5.7,"value":"A","value_win":-10.0},{"home":"Union Berlin","away":"Ein Frankfurt","date":"29/08/2026","hg":3,"ag":3,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[2.6,3.6,2.6],"avg":[2.55,3.57,2.52],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"Dortmund","away":"Hamburg","date":"29/08/2026","hg":2,"ag":0,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.3,5.75,9.0],"avg":[1.31,5.4,8.58],"win_b365":3.0,"win_avg":3.1,"fav":"H","fav_win":3.0,"value":"A","value_win":-10.0},{"home":"Freiburg","away":"Werder Bremen","date":"30/08/2026","hg":4,"ag":1,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.91,3.6,4.0],"avg":[1.94,3.59,3.66],"win_b365":9.1,"win_avg":9.4,"fav":"H","fav_win":9.1,"value":"A","value_win":-10.0},{"home":"Augsburg","away":"Schalke 04","date":"30/08/2026","hg":3,"ag":0,"pH":0.447,"pD":0.243,"pA":0.311,"xgH":1.77,"xgA":1.45,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[2.15,3.7,3.1],"avg":[2.13,3.59,3.09],"win_b365":11.5,"win_avg":11.3,"fav":"H","fav_win":11.5,"value":null,"value_win":null}]},{"md":2,"games":[{"home":"Stuttgart","away":"FC Koln","date":"04/09/2026","hg":4,"ag":1,"pH":0.299,"pD":0.197,"pA":0.504,"xgH":1.92,"xgA":2.49,"tip":[1,2],"pts":0,"pick":"A","res":"H","odds":[1.48,5.0,5.5],"avg":[1.46,4.98,5.61],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":4.8,"value":"A","value_win":-10.0},{"home":"Hoffenheim","away":"Dortmund","date":"05/09/2026","hg":2,"ag":3,"pH":0.345,"pD":0.238,"pA":0.418,"xgH":1.61,"xgA":1.78,"tip":[1,2],"pts":3,"pick":"A","res":"A","odds":[2.88,3.9,2.2],"avg":[2.84,3.8,2.2],"win_b365":12.0,"win_avg":12.0,"fav":"A","fav_win":12.0,"value":null,"value_win":null},{"home":"Leverkusen","away":"Union Berlin","date":"05/09/2026","hg":4,"ag":0,"pH":0.501,"pD":0.193,"pA":0.306,"xgH":2.57,"xgA":2.02,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.44,4.75,6.25],"avg":[1.43,4.8,6.16],"win_b365":4.4,"win_avg":4.3,"fav":"H","fav_win":4.4,"value":"A","value_win":-10.0},{"home":"M'gladbach","away":"Elversberg","date":"05/09/2026","hg":3,"ag":4,"pH":0.305,"pD":0.224,"pA":0.471,"xgH":1.61,"xgA":2.02,"tip":[1,2],"pts":3,"pick":"A","res":"A","odds":[1.9,3.75,3.8],"avg":[1.86,3.78,3.76],"win_b365":28.0,"win_avg":27.6,"fav":"H","fav_win":-10.0,"value":"A","value_win":28.0},{"home":"Paderborn","away":"Freiburg","date":"05/09/2026","hg":0,"ag":1,"pH":0.351,"pD":0.265,"pA":0.384,"xgH":1.38,"xgA":1.45,"tip":[1,2],"pts":3,"pick":"A","res":"A","odds":[3.6,3.6,1.95],"avg":[3.41,3.65,1.99],"win_b365":9.5,"win_avg":9.9,"fav":"A","fav_win":9.5,"value":"H","value_win":-10.0},{"home":"Werder Bremen","away":"RB Leipzig","date":"05/09/2026","hg":3,"ag":1,"pH":0.222,"pD":0.209,"pA":0.569,"xgH":1.38,"xgA":2.26,"tip":[1,2],"pts":0,"pick":"A","res":"H","odds":[4.33,4.0,1.73],"avg":[4.04,4.03,1.75],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":null,"value_win":null},{"home":"Schalke 04","away":"Bayern Munich","date":"05/09/2026","hg":0,"ag":0,"pH":0.195,"pD":0.192,"pA":0.613,"xgH":1.38,"xgA":2.49,"tip":[1,2],"pts":0,"pick":"A","res":"D","odds":[15.0,7.5,1.17],"avg":[13.58,8.32,1.15],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"Hamburg","away":"Mainz","date":"06/09/2026","hg":0,"ag":5,"pH":0.351,"pD":0.3,"pA":0.349,"xgH":1.15,"xgA":1.14,"tip":[1,0],"pts":0,"pick":"H","res":"A","odds":[2.88,3.5,2.4],"avg":[2.76,3.51,2.37],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":14.0,"value":null,"value_win":null},{"home":"Ein Frankfurt","away":"Augsburg","date":"06/09/2026","hg":1,"ag":4,"pH":0.354,"pD":0.22,"pA":0.426,"xgH":1.84,"xgA":2.02,"tip":[1,2],"pts":2,"pick":"A","res":"A","odds":[1.91,3.9,3.6],"avg":[1.91,3.97,3.42],"win_b365":26.0,"win_avg":24.2,"fav":"H","fav_win":-10.0,"value":"A","value_win":26.0}]},{"md":3,"games":[{"home":"Union Berlin","away":"Schalke 04","date":"11/09/2026","hg":1,"ag":3,"pH":0.339,"pD":0.267,"pA":0.393,"xgH":1.33,"xgA":1.45,"tip":[1,2],"pts":2,"pick":"A","res":"A","odds":[2.45,3.5,2.8],"avg":[2.34,3.52,2.79],"win_b365":18.0,"win_avg":17.9,"fav":"H","fav_win":-10.0,"value":"A","value_win":18.0},{"home":"Augsburg","away":"Leverkusen","date":"12/09/2026","hg":2,"ag":2,"pH":0.62,"pD":0.193,"pA":0.187,"xgH":2.45,"xgA":1.31,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[4.1,4.1,1.8],"avg":[3.9,4.08,1.76],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"Dortmund","away":"Paderborn","date":"12/09/2026","hg":3,"ag":0,"pH":0.438,"pD":0.308,"pA":0.253,"xgH":1.23,"xgA":0.87,"tip":[1,0],"pts":2,"pick":"H","res":"H","odds":[1.25,6.5,10.0],"avg":[1.23,6.42,10.04],"win_b365":2.5,"win_avg":2.3,"fav":"H","fav_win":2.5,"value":"A","value_win":-10.0},{"home":"Freiburg","away":"M'gladbach","date":"12/09/2026","hg":5,"ag":0,"pH":0.834,"pD":0.103,"pA":0.063,"xgH":3.55,"xgA":1.01,"tip":[3,1],"pts":2,"pick":"H","res":"H","odds":[1.67,4.33,4.5],"avg":[1.68,4.02,4.41],"win_b365":6.7,"win_avg":6.8,"fav":"H","fav_win":6.7,"value":"H","value_win":6.7},{"home":"Hoffenheim","away":"Stuttgart","date":"12/09/2026","hg":2,"ag":1,"pH":0.419,"pD":0.179,"pA":0.403,"xgH":2.76,"xgA":2.71,"tip":[3,2],"pts":3,"pick":"H","res":"H","odds":[2.35,4.0,2.63],"avg":[2.3,3.94,2.63],"win_b365":13.5,"win_avg":13.0,"fav":"H","fav_win":13.5,"value":null,"value_win":null},{"home":"Mainz","away":"Ein Frankfurt","date":"12/09/2026","hg":1,"ag":3,"pH":0.826,"pD":0.106,"pA":0.069,"xgH":3.57,"xgA":1.07,"tip":[3,1],"pts":0,"pick":"H","res":"A","odds":[1.95,4.0,3.4],"avg":[1.97,3.85,3.32],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"FC Koln","away":"Werder Bremen","date":"12/09/2026","hg":1,"ag":1,"pH":0.326,"pD":0.201,"pA":0.473,"xgH":1.99,"xgA":2.39,"tip":[1,2],"pts":0,"pick":"A","res":"D","odds":[2.05,3.8,3.3],"avg":[2.07,3.73,3.18],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"A","value_win":-10.0},{"home":"RB Leipzig","away":"Hamburg","date":"13/09/2026","hg":5,"ag":0,"pH":0.751,"pD":0.153,"pA":0.095,"xgH":2.72,"xgA":0.91,"tip":[2,0],"pts":2,"pick":"H","res":"H","odds":[1.36,5.0,8.0],"avg":[1.34,5.24,7.53],"win_b365":3.6,"win_avg":3.4,"fav":"H","fav_win":3.6,"value":null,"value_win":null},{"home":"Elversberg","away":"Bayern Munich","date":"13/09/2026","hg":1,"ag":2,"pH":0.379,"pD":0.209,"pA":0.412,"xgH":2.06,"xgA":2.15,"tip":[1,2],"pts":4,"pick":"A","res":"A","odds":[13.0,9.0,1.17],"avg":[12.77,8.35,1.15],"win_b365":1.7,"win_avg":1.5,"fav":"A","fav_win":1.7,"value":"H","value_win":-10.0}]},{"md":4,"games":[{"home":"Bayern Munich","away":"Union Berlin","date":"18/09/2026","hg":7,"ag":0,"pH":0.848,"pD":0.1,"pA":0.052,"xgH":3.42,"xgA":0.84,"tip":[3,0],"pts":2,"pick":"H","res":"H","odds":[1.04,19.0,29.0],"avg":[1.04,16.58,32.77],"win_b365":0.4,"win_avg":0.4,"fav":"H","fav_win":0.4,"value":"D","value_win":-10.0},{"home":"Ein Frankfurt","away":"Freiburg","date":"19/09/2026","hg":2,"ag":2,"pH":0.205,"pD":0.185,"pA":0.61,"xgH":1.53,"xgA":2.64,"tip":[1,2],"pts":0,"pick":"A","res":"D","odds":[2.4,3.9,2.63],"avg":[2.36,3.79,2.62],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"A","value_win":-10.0},{"home":"Hamburg","away":"FC Koln","date":"19/09/2026","hg":2,"ag":1,"pH":0.184,"pD":0.199,"pA":0.617,"xgH":1.24,"xgA":2.35,"tip":[1,2],"pts":0,"pick":"A","res":"H","odds":[2.7,3.6,2.45],"avg":[2.64,3.62,2.42],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":"A","value_win":-10.0},{"home":"M'gladbach","away":"Mainz","date":"19/09/2026","hg":3,"ag":4,"pH":0.251,"pD":0.214,"pA":0.534,"xgH":1.48,"xgA":2.2,"tip":[1,2],"pts":3,"pick":"A","res":"A","odds":[3.0,3.7,2.2],"avg":[2.9,3.65,2.22],"win_b365":12.0,"win_avg":12.2,"fav":"A","fav_win":12.0,"value":"A","value_win":12.0},{"home":"Werder Bremen","away":"Augsburg","date":"19/09/2026","hg":3,"ag":2,"pH":0.27,"pD":0.215,"pA":0.515,"xgH":1.56,"xgA":2.18,"tip":[1,2],"pts":0,"pick":"A","res":"H","odds":[2.3,3.8,2.8],"avg":[2.27,3.82,2.74],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":13.0,"value":"A","value_win":-10.0},{"home":"Stuttgart","away":"Dortmund","date":"19/09/2026","hg":0,"ag":1,"pH":0.293,"pD":0.214,"pA":0.493,"xgH":1.68,"xgA":2.19,"tip":[1,2],"pts":3,"pick":"A","res":"A","odds":[2.4,3.75,2.75],"avg":[2.36,3.76,2.66],"win_b365":17.5,"win_avg":16.6,"fav":"H","fav_win":-10.0,"value":"A","value_win":17.5},{"home":"Leverkusen","away":"RB Leipzig","date":"20/09/2026","hg":2,"ag":0,"pH":0.518,"pD":0.223,"pA":0.258,"xgH":2.06,"xgA":1.42,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.95,4.2,3.25],"avg":[1.96,4.03,3.2],"win_b365":9.5,"win_avg":9.6,"fav":"H","fav_win":9.5,"value":null,"value_win":null},{"home":"Schalke 04","away":"Elversberg","date":"20/09/2026","hg":0,"ag":0,"pH":0.466,"pD":0.229,"pA":0.305,"xgH":1.95,"xgA":1.56,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[2.0,3.7,3.5],"avg":[2.02,3.66,3.32],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":null,"value_win":null},{"home":"Paderborn","away":"Hoffenheim","date":"20/09/2026","hg":3,"ag":1,"pH":0.366,"pD":0.28,"pA":0.354,"xgH":1.3,"xgA":1.28,"tip":[1,0],"pts":2,"pick":"H","res":"H","odds":[4.33,4.5,1.67],"avg":[4.31,4.34,1.65],"win_b365":33.3,"win_avg":33.1,"fav":"A","fav_win":-10.0,"value":"H","value_win":33.3}]},{"md":5,"games":[{"home":"Dortmund","away":"Werder Bremen","date":"09/10/2026","hg":2,"ag":2,"pH":0.585,"pD":0.222,"pA":0.193,"xgH":2.04,"xgA":1.1,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[1.3,5.5,9.0],"avg":[1.32,5.57,8.15],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"A","value_win":-10.0},{"home":"Augsburg","away":"Bayern Munich","date":"10/10/2026","hg":2,"ag":2,"pH":0.348,"pD":0.216,"pA":0.436,"xgH":1.86,"xgA":2.09,"tip":[1,2],"pts":0,"pick":"A","res":"D","odds":[11.0,8.5,1.18],"avg":[11.02,8.1,1.17],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"Hoffenheim","away":"Hamburg","date":"10/10/2026","hg":2,"ag":3,"pH":0.755,"pD":0.133,"pA":0.112,"xgH":3.35,"xgA":1.34,"tip":[3,1],"pts":0,"pick":"H","res":"A","odds":[1.42,5.0,7.0],"avg":[1.41,5.0,6.39],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":null,"value_win":null},{"home":"Mainz","away":"Leverkusen","date":"10/10/2026","hg":3,"ag":4,"pH":0.338,"pD":0.236,"pA":0.427,"xgH":1.61,"xgA":1.82,"tip":[1,2],"pts":3,"pick":"A","res":"A","odds":[3.0,3.8,2.2],"avg":[2.88,3.83,2.17],"win_b365":12.0,"win_avg":11.7,"fav":"A","fav_win":12.0,"value":null,"value_win":null},{"home":"Paderborn","away":"Stuttgart","date":"10/10/2026","hg":0,"ag":2,"pH":0.463,"pD":0.274,"pA":0.263,"xgH":1.5,"xgA":1.07,"tip":[1,0],"pts":0,"pick":"H","res":"A","odds":[4.75,4.75,1.6],"avg":[4.65,4.55,1.58],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":6.0,"value":"H","value_win":-10.0},{"home":"Union Berlin","away":"Elversberg","date":"10/10/2026","hg":1,"ag":0,"pH":0.156,"pD":0.155,"pA":0.689,"xgH":1.52,"xgA":3.1,"tip":[1,3],"pts":0,"pick":"A","res":"H","odds":[2.3,3.6,2.9],"avg":[2.29,3.69,2.77],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":13.0,"value":"A","value_win":-10.0},{"home":"RB Leipzig","away":"Ein Frankfurt","date":"10/10/2026","hg":6,"ag":0,"pH":0.54,"pD":0.215,"pA":0.245,"xgH":2.18,"xgA":1.44,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.57,4.75,5.0],"avg":[1.55,4.73,4.74],"win_b365":5.7,"win_avg":5.5,"fav":"H","fav_win":5.7,"value":"A","value_win":-10.0},{"home":"FC Koln","away":"M'gladbach","date":"11/10/2026","hg":2,"ag":1,"pH":0.545,"pD":0.187,"pA":0.267,"xgH":2.69,"xgA":1.91,"tip":[2,1],"pts":4,"pick":"H","res":"H","odds":[2.0,3.9,3.3],"avg":[2.0,3.89,3.22],"win_b365":10.0,"win_avg":10.0,"fav":"H","fav_win":10.0,"value":null,"value_win":null},{"home":"Freiburg","away":"Schalke 04","date":"11/10/2026","hg":2,"ag":1,"pH":0.6,"pD":0.257,"pA":0.143,"xgH":1.62,"xgA":0.66,"tip":[1,0],"pts":3,"pick":"H","res":"H","odds":[1.65,4.0,5.25],"avg":[1.64,3.98,4.83],"win_b365":6.5,"win_avg":6.4,"fav":"H","fav_win":6.5,"value":null,"value_win":null}]},{"md":6,"games":[{"home":"Ein Frankfurt","away":"FC Koln","date":"16/10/2026","hg":1,"ag":0,"pH":0.526,"pD":0.209,"pA":0.265,"xgH":2.28,"xgA":1.61,"tip":[2,1],"pts":3,"pick":"H","res":"H","odds":[1.85,4.2,3.6],"avg":[1.85,4.18,3.53],"win_b365":8.5,"win_avg":8.5,"fav":"H","fav_win":8.5,"value":null,"value_win":null},{"home":"Elversberg","away":"Augsburg","date":"17/10/2026","hg":4,"ag":3,"pH":0.301,"pD":0.238,"pA":0.46,"xgH":1.46,"xgA":1.83,"tip":[1,2],"pts":0,"pick":"A","res":"H","odds":[2.5,3.75,2.6],"avg":[2.43,3.77,2.54],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":15.0,"value":"A","value_win":-10.0},{"home":"Hamburg","away":"Stuttgart","date":"17/10/2026","hg":1,"ag":0,"pH":0.263,"pD":0.227,"pA":0.51,"xgH":1.41,"xgA":2.01,"tip":[1,2],"pts":0,"pick":"A","res":"H","odds":[3.8,4.2,1.8],"avg":[3.81,4.02,1.79],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":null,"value_win":null},{"home":"Schalke 04","away":"Mainz","date":"17/10/2026","hg":0,"ag":1,"pH":0.494,"pD":0.244,"pA":0.262,"xgH":1.8,"xgA":1.26,"tip":[2,1],"pts":0,"pick":"H","res":"A","odds":[3.1,3.75,2.25],"avg":[2.94,3.62,2.21],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":12.5,"value":"H","value_win":-10.0},{"home":"Union Berlin","away":"Dortmund","date":"17/10/2026","hg":0,"ag":0,"pH":0.147,"pD":0.192,"pA":0.661,"xgH":1.04,"xgA":2.35,"tip":[1,2],"pts":0,"pick":"A","res":"D","odds":[5.5,4.33,1.57],"avg":[5.0,4.39,1.56],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":null,"value_win":null},{"home":"Werder Bremen","away":"Paderborn","date":"17/10/2026","hg":2,"ag":2,"pH":0.695,"pD":0.187,"pA":0.118,"xgH":2.31,"xgA":0.86,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[1.75,4.2,4.1],"avg":[1.77,4.0,3.97],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"Bayern Munich","away":"RB Leipzig","date":"17/10/2026","hg":6,"ag":1,"pH":0.574,"pD":0.212,"pA":0.214,"xgH":2.2,"xgA":1.3,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.22,7.5,9.5],"avg":[1.21,7.43,9.32],"win_b365":2.2,"win_avg":2.1,"fav":"H","fav_win":2.2,"value":"A","value_win":-10.0},{"home":"Leverkusen","away":"Freiburg","date":"18/10/2026","hg":2,"ag":1,"pH":0.485,"pD":0.218,"pA":0.296,"xgH":2.12,"xgA":1.64,"tip":[2,1],"pts":4,"pick":"H","res":"H","odds":[1.73,4.2,4.2],"avg":[1.7,4.14,4.15],"win_b365":7.3,"win_avg":7.0,"fav":"H","fav_win":7.3,"value":"A","value_win":-10.0},{"home":"M'gladbach","away":"Hoffenheim","date":"18/10/2026","hg":1,"ag":2,"pH":0.507,"pD":0.175,"pA":0.318,"xgH":3.0,"xgA":2.43,"tip":[3,2],"pts":0,"pick":"H","res":"A","odds":[3.1,4.0,2.05],"avg":[3.05,3.94,2.04],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":10.5,"value":"H","value_win":-10.0}]},{"md":7,"games":[{"home":"Stuttgart","away":"M'gladbach","date":"23/10/2026","hg":2,"ag":3,"pH":0.703,"pD":0.172,"pA":0.125,"xgH":2.57,"xgA":1.02,"tip":[2,1],"pts":0,"pick":"H","res":"A","odds":[1.36,5.75,7.0],"avg":[1.34,5.71,7.02],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":null,"value_win":null},{"home":"Augsburg","away":"Union Berlin","date":"24/10/2026","hg":1,"ag":1,"pH":0.846,"pD":0.096,"pA":0.059,"xgH":3.7,"xgA":1.03,"tip":[3,1],"pts":0,"pick":"H","res":"D","odds":[1.83,3.9,4.1],"avg":[1.84,3.89,3.73],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"FC Koln","away":"Schalke 04","date":"24/10/2026","hg":0,"ag":0,"pH":0.315,"pD":0.339,"pA":0.346,"xgH":0.9,"xgA":0.95,"tip":[0,1],"pts":0,"pick":"A","res":"D","odds":[2.05,3.75,3.3],"avg":[2.04,3.73,3.23],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"D","value_win":27.5},{"home":"Mainz","away":"Werder Bremen","date":"24/10/2026","hg":2,"ag":3,"pH":0.512,"pD":0.191,"pA":0.297,"xgH":2.62,"xgA":2.01,"tip":[2,1],"pts":0,"pick":"H","res":"A","odds":[1.73,4.0,4.5],"avg":[1.72,4.01,4.21],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"A","value_win":35.0},{"home":"Paderborn","away":"Hamburg","date":"24/10/2026","hg":1,"ag":0,"pH":0.529,"pD":0.254,"pA":0.217,"xgH":1.7,"xgA":1.01,"tip":[1,0],"pts":4,"pick":"H","res":"H","odds":[2.2,3.75,3.0],"avg":[2.22,3.65,2.92],"win_b365":12.0,"win_avg":12.2,"fav":"H","fav_win":12.0,"value":"H","value_win":12.0},{"home":"RB Leipzig","away":"Elversberg","date":"24/10/2026","hg":4,"ag":0,"pH":0.582,"pD":0.194,"pA":0.224,"xgH":2.51,"xgA":1.55,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.44,4.75,6.5],"avg":[1.41,5.15,6.04],"win_b365":4.4,"win_avg":4.1,"fav":"H","fav_win":4.4,"value":"A","value_win":-10.0},{"home":"Dortmund","away":"Ein Frankfurt","date":"24/10/2026","hg":1,"ag":0,"pH":0.684,"pD":0.191,"pA":0.125,"xgH":2.28,"xgA":0.88,"tip":[2,1],"pts":3,"pick":"H","res":"H","odds":[1.48,5.0,5.75],"avg":[1.45,4.94,5.66],"win_b365":4.8,"win_avg":4.5,"fav":"H","fav_win":4.8,"value":null,"value_win":null},{"home":"Hoffenheim","away":"Leverkusen","date":"25/10/2026","hg":3,"ag":0,"pH":0.166,"pD":0.16,"pA":0.674,"xgH":1.54,"xgA":3.04,"tip":[1,2],"pts":0,"pick":"A","res":"H","odds":[2.88,3.75,2.3],"avg":[2.71,3.84,2.28],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":"A","value_win":-10.0},{"home":"Freiburg","away":"Bayern Munich","date":"25/10/2026","hg":1,"ag":3,"pH":0.269,"pD":0.212,"pA":0.519,"xgH":1.59,"xgA":2.24,"tip":[1,2],"pts":2,"pick":"A","res":"A","odds":[6.5,5.75,1.36],"avg":[6.43,5.69,1.36],"win_b365":3.6,"win_avg":3.6,"fav":"A","fav_win":3.6,"value":"H","value_win":-10.0}]},{"md":8,"games":[{"home":"Elversberg","away":"Mainz","date":"30/10/2026","hg":4,"ag":1,"pH":0.478,"pD":0.203,"pA":0.319,"xgH":2.36,"xgA":1.93,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[3.2,3.8,2.1],"avg":[3.1,3.82,2.09],"win_b365":22.0,"win_avg":21.0,"fav":"A","fav_win":-10.0,"value":"H","value_win":22.0},{"home":"Augsburg","away":"Freiburg","date":"31/10/2026","hg":1,"ag":2,"pH":0.437,"pD":0.216,"pA":0.347,"xgH":2.1,"xgA":1.87,"tip":[2,1],"pts":0,"pick":"H","res":"A","odds":[3.1,4.0,2.15],"avg":[2.95,3.79,2.15],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":11.5,"value":"H","value_win":-10.0},{"home":"Leverkusen","away":"Stuttgart","date":"31/10/2026","hg":2,"ag":4,"pH":0.636,"pD":0.197,"pA":0.166,"xgH":2.33,"xgA":1.13,"tip":[2,1],"pts":0,"pick":"H","res":"A","odds":[1.75,4.33,4.0],"avg":[1.78,4.27,3.71],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"M'gladbach","away":"Paderborn","date":"31/10/2026","hg":0,"ag":0,"pH":0.379,"pD":0.256,"pA":0.364,"xgH":1.52,"xgA":1.48,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[1.95,3.9,3.5],"avg":[1.97,3.85,3.32],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"A","value_win":-10.0},{"home":"Schalke 04","away":"RB Leipzig","date":"31/10/2026","hg":0,"ag":2,"pH":0.246,"pD":0.294,"pA":0.46,"xgH":0.91,"xgA":1.34,"tip":[0,1],"pts":2,"pick":"A","res":"A","odds":[4.0,4.0,1.8],"avg":[3.78,3.86,1.84],"win_b365":8.0,"win_avg":8.4,"fav":"A","fav_win":8.0,"value":"D","value_win":-10.0},{"home":"Werder Bremen","away":"Hoffenheim","date":"31/10/2026","hg":2,"ag":0,"pH":0.628,"pD":0.168,"pA":0.204,"xgH":3.0,"xgA":1.75,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[2.8,3.8,2.3],"avg":[2.78,3.85,2.24],"win_b365":18.0,"win_avg":17.8,"fav":"A","fav_win":-10.0,"value":"H","value_win":18.0},{"home":"Bayern Munich","away":"Dortmund","date":"31/10/2026","hg":2,"ag":2,"pH":0.702,"pD":0.186,"pA":0.112,"xgH":2.3,"xgA":0.82,"tip":[2,0],"pts":0,"pick":"H","res":"D","odds":[1.33,5.75,7.5],"avg":[1.32,5.75,7.28],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":null,"value_win":null},{"home":"Union Berlin","away":"FC Koln","date":"01/11/2026","hg":1,"ag":1,"pH":0.396,"pD":0.296,"pA":0.308,"xgH":1.25,"xgA":1.07,"tip":[1,0],"pts":0,"pick":"H","res":"D","odds":[2.6,3.5,2.63],"avg":[2.52,3.59,2.53],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":null,"value_win":null},{"home":"Ein Frankfurt","away":"Hamburg","date":"01/11/2026","hg":3,"ag":1,"pH":0.527,"pD":0.235,"pA":0.238,"xgH":1.9,"xgA":1.22,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.57,4.5,5.0],"avg":[1.57,4.44,4.83],"win_b365":5.7,"win_avg":5.7,"fav":"H","fav_win":5.7,"value":"A","value_win":-10.0}]},{"md":9,"games":[{"home":"Hamburg","away":"M'gladbach","date":"06/11/2026","hg":3,"ag":1,"pH":0.438,"pD":0.238,"pA":0.325,"xgH":1.81,"xgA":1.54,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[2.3,3.6,2.9],"avg":[2.33,3.57,2.81],"win_b365":13.0,"win_avg":13.3,"fav":"H","fav_win":13.0,"value":null,"value_win":null},{"home":"Dortmund","away":"Elversberg","date":"07/11/2026","hg":2,"ag":1,"pH":0.612,"pD":0.224,"pA":0.164,"xgH":1.98,"xgA":0.93,"tip":[1,0],"pts":3,"pick":"H","res":"H","odds":[1.3,5.75,8.5],"avg":[1.3,5.79,8.21],"win_b365":3.0,"win_avg":3.0,"fav":"H","fav_win":3.0,"value":"A","value_win":-10.0},{"home":"Mainz","away":"Bayern Munich","date":"07/11/2026","hg":1,"ag":2,"pH":0.094,"pD":0.105,"pA":0.801,"xgH":1.57,"xgA":4.07,"tip":[1,3],"pts":2,"pick":"A","res":"A","odds":[7.0,6.5,1.33],"avg":[6.91,6.13,1.31],"win_b365":3.3,"win_avg":3.1,"fav":"A","fav_win":3.3,"value":null,"value_win":null},{"home":"Paderborn","away":"Ein Frankfurt","date":"07/11/2026","hg":2,"ag":2,"pH":0.432,"pD":0.293,"pA":0.275,"xgH":1.32,"xgA":1.0,"tip":[1,0],"pts":0,"pick":"H","res":"D","odds":[3.1,3.8,2.15],"avg":[2.98,3.78,2.14],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"RB Leipzig","away":"Augsburg","date":"07/11/2026","hg":5,"ag":2,"pH":0.697,"pD":0.158,"pA":0.146,"xgH":2.99,"xgA":1.38,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.45,5.0,6.0],"avg":[1.45,5.14,5.53],"win_b365":4.5,"win_avg":4.5,"fav":"H","fav_win":4.5,"value":null,"value_win":null},{"home":"Stuttgart","away":"Werder Bremen","date":"07/11/2026","hg":1,"ag":0,"pH":0.406,"pD":0.22,"pA":0.375,"xgH":1.98,"xgA":1.9,"tip":[2,1],"pts":3,"pick":"H","res":"H","odds":[1.65,4.5,4.5],"avg":[1.64,4.47,4.25],"win_b365":6.5,"win_avg":6.4,"fav":"H","fav_win":6.5,"value":"A","value_win":-10.0},{"home":"FC Koln","away":"Leverkusen","date":"08/11/2026","hg":1,"ag":2,"pH":0.35,"pD":0.254,"pA":0.396,"xgH":1.47,"xgA":1.57,"tip":[1,2],"pts":4,"pick":"A","res":"A","odds":[4.0,4.1,1.8],"avg":[3.85,4.03,1.78],"win_b365":8.0,"win_avg":7.8,"fav":"A","fav_win":8.0,"value":"H","value_win":-10.0},{"home":"Freiburg","away":"Union Berlin","date":"08/11/2026","hg":2,"ag":0,"pH":0.749,"pD":0.162,"pA":0.09,"xgH":2.53,"xgA":0.78,"tip":[2,0],"pts":4,"pick":"H","res":"H","odds":[1.48,4.33,6.25],"avg":[1.49,4.39,5.89],"win_b365":4.8,"win_avg":4.9,"fav":"H","fav_win":4.8,"value":"H","value_win":4.8},{"home":"Hoffenheim","away":"Schalke 04","date":"08/11/2026","hg":2,"ag":1,"pH":0.473,"pD":0.303,"pA":0.225,"xgH":1.3,"xgA":0.81,"tip":[1,0],"pts":3,"pick":"H","res":"H","odds":[1.6,4.33,5.25],"avg":[1.59,4.33,4.81],"win_b365":6.0,"win_avg":5.9,"fav":"H","fav_win":6.0,"value":"D","value_win":-10.0}]},{"md":10,"games":[{"home":"Bayern Munich","away":"FC Koln","date":"20/11/2026","hg":1,"ag":1,"pH":0.868,"pD":0.093,"pA":0.039,"xgH":3.35,"xgA":0.68,"tip":[3,0],"pts":0,"pick":"H","res":"D","odds":[1.08,13.0,19.0],"avg":[1.07,12.63,21.5],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"D","value_win":120.0},{"home":"Ein Frankfurt","away":"Hoffenheim","date":"21/11/2026","hg":1,"ag":0,"pH":0.473,"pD":0.213,"pA":0.314,"xgH":2.19,"xgA":1.78,"tip":[2,1],"pts":3,"pick":"H","res":"H","odds":[2.3,4.0,2.7],"avg":[2.33,3.85,2.65],"win_b365":13.0,"win_avg":13.3,"fav":"H","fav_win":13.0,"value":null,"value_win":null},{"home":"Elversberg","away":"Freiburg","date":"21/11/2026","hg":0,"ag":1,"pH":0.345,"pD":0.24,"pA":0.415,"xgH":1.58,"xgA":1.75,"tip":[1,2],"pts":3,"pick":"A","res":"A","odds":[3.6,3.75,1.95],"avg":[3.41,3.74,1.97],"win_b365":9.5,"win_avg":9.7,"fav":"A","fav_win":9.5,"value":"H","value_win":-10.0},{"home":"Leverkusen","away":"Paderborn","date":"21/11/2026","hg":4,"ag":0,"pH":0.554,"pD":0.238,"pA":0.207,"xgH":1.86,"xgA":1.06,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.29,6.5,8.0],"avg":[1.27,6.16,8.72],"win_b365":2.9,"win_avg":2.7,"fav":"H","fav_win":2.9,"value":"A","value_win":-10.0},{"home":"M'gladbach","away":"Dortmund","date":"21/11/2026","hg":0,"ag":1,"pH":0.17,"pD":0.219,"pA":0.611,"xgH":0.99,"xgA":2.04,"tip":[1,2],"pts":3,"pick":"A","res":"A","odds":[5.25,4.33,1.57],"avg":[5.03,4.4,1.56],"win_b365":5.7,"win_avg":5.6,"fav":"A","fav_win":5.7,"value":null,"value_win":null},{"home":"Union Berlin","away":"RB Leipzig","date":"21/11/2026","hg":1,"ag":5,"pH":0.129,"pD":0.179,"pA":0.691,"xgH":1.0,"xgA":2.48,"tip":[1,2],"pts":2,"pick":"A","res":"A","odds":[5.5,4.75,1.5],"avg":[5.59,4.62,1.49],"win_b365":5.0,"win_avg":4.9,"fav":"A","fav_win":5.0,"value":null,"value_win":null},{"home":"Schalke 04","away":"Stuttgart","date":"21/11/2026","hg":0,"ag":0,"pH":0.291,"pD":0.322,"pA":0.387,"xgH":0.91,"xgA":1.1,"tip":[0,1],"pts":0,"pick":"A","res":"D","odds":[4.1,4.0,1.8],"avg":[3.91,3.98,1.79],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":"D","value_win":30.0},{"home":"Augsburg","away":"Mainz","date":"22/11/2026","hg":3,"ag":1,"pH":0.586,"pD":0.175,"pA":0.24,"xgH":2.93,"xgA":1.92,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[2.7,3.8,2.38],"avg":[2.64,3.78,2.34],"win_b365":17.0,"win_avg":16.4,"fav":"A","fav_win":-10.0,"value":"H","value_win":17.0},{"home":"Werder Bremen","away":"Hamburg","date":"22/11/2026","hg":4,"ag":0,"pH":0.67,"pD":0.189,"pA":0.141,"xgH":2.38,"xgA":1.02,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[1.67,4.2,4.5],"avg":[1.67,4.14,4.42],"win_b365":6.7,"win_avg":6.7,"fav":"H","fav_win":6.7,"value":"H","value_win":6.7}]},{"md":11,"games":[{"home":"Werder Bremen","away":"M'gladbach","date":"27/11/2026","hg":3,"ag":3,"pH":0.798,"pD":0.126,"pA":0.076,"xgH":3.11,"xgA":0.93,"tip":[2,0],"pts":0,"pick":"H","res":"D","odds":[1.65,4.2,4.75],"avg":[1.65,4.21,4.5],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"FC Koln","away":"Elversberg","date":"28/11/2026","hg":5,"ag":0,"pH":0.4,"pD":0.284,"pA":0.316,"xgH":1.34,"xgA":1.16,"tip":[1,0],"pts":2,"pick":"H","res":"H","odds":[2.0,3.75,3.5],"avg":[1.98,3.72,3.4],"win_b365":10.0,"win_avg":9.8,"fav":"H","fav_win":10.0,"value":"A","value_win":-10.0},{"home":"Hamburg","away":"Bayern Munich","date":"28/11/2026","hg":0,"ag":0,"pH":0.097,"pD":0.14,"pA":0.763,"xgH":1.05,"xgA":3.0,"tip":[1,3],"pts":0,"pick":"A","res":"D","odds":[9.0,7.0,1.25],"avg":[9.28,6.46,1.25],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":null,"value_win":null},{"home":"Mainz","away":"Union Berlin","date":"28/11/2026","hg":2,"ag":1,"pH":0.647,"pD":0.189,"pA":0.164,"xgH":2.45,"xgA":1.19,"tip":[2,1],"pts":4,"pick":"H","res":"H","odds":[1.5,4.5,6.0],"avg":[1.49,4.52,5.7],"win_b365":5.0,"win_avg":4.9,"fav":"H","fav_win":5.0,"value":null,"value_win":null},{"home":"Paderborn","away":"Schalke 04","date":"28/11/2026","hg":8,"ag":1,"pH":0.349,"pD":0.378,"pA":0.272,"xgH":0.83,"xgA":0.69,"tip":[0,0],"pts":0,"pick":"D","res":"H","odds":[2.6,3.3,2.75],"avg":[2.51,3.4,2.67],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":16.0,"value":"D","value_win":-10.0},{"home":"Stuttgart","away":"Ein Frankfurt","date":"28/11/2026","hg":2,"ag":2,"pH":0.543,"pD":0.238,"pA":0.219,"xgH":1.87,"xgA":1.12,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[1.83,4.5,3.6],"avg":[1.8,4.38,3.54],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":null,"value_win":null},{"home":"Freiburg","away":"RB Leipzig","date":"29/11/2026","hg":2,"ag":2,"pH":0.393,"pD":0.233,"pA":0.374,"xgH":1.79,"xgA":1.74,"tip":[2,1],"pts":0,"pick":"H","res":"D","odds":[2.7,3.75,2.38],"avg":[2.66,3.76,2.34],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":null,"value_win":null},{"home":"Hoffenheim","away":"Augsburg","date":"29/11/2026","hg":0,"ag":4,"pH":0.426,"pD":0.22,"pA":0.354,"xgH":2.02,"xgA":1.83,"tip":[2,1],"pts":0,"pick":"H","res":"A","odds":[1.73,4.33,4.0],"avg":[1.7,4.42,3.93],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"A","value_win":30.0},{"home":"Dortmund","away":"Leverkusen","date":"29/11/2026","hg":1,"ag":2,"pH":0.52,"pD":0.243,"pA":0.237,"xgH":1.81,"xgA":1.16,"tip":[2,1],"pts":0,"pick":"H","res":"A","odds":[2.1,4.0,3.0],"avg":[2.09,3.87,3.0],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":null,"value_win":null}]},{"md":12,"games":[{"home":"Bayern Munich","away":"Paderborn","date":"04/12/2026","hg":1,"ag":0,"pH":0.701,"pD":0.171,"pA":0.127,"xgH":2.6,"xgA":1.06,"tip":[2,1],"pts":3,"pick":"H","res":"H","odds":[1.14,9.0,13.0],"avg":[1.15,8.94,12.66],"win_b365":1.4,"win_avg":1.5,"fav":"H","fav_win":1.4,"value":"A","value_win":-10.0},{"home":"Augsburg","away":"FC Koln","date":"05/12/2026","hg":2,"ag":0,"pH":0.515,"pD":0.228,"pA":0.257,"xgH":2.0,"xgA":1.38,"tip":[2,1],"pts":2,"pick":"H","res":"H","odds":[2.0,4.0,3.3],"avg":[2.0,3.9,3.21],"win_b365":10.0,"win_avg":10.0,"fav":"H","fav_win":10.0,"value":null,"value_win":null},{"home":"Freiburg","away":"Hoffenheim","date":"05/12/2026","hg":1,"ag":1,"pH":0.701,"pD":0.189,"pA":0.11,"xgH":2.25,"xgA":0.78,"tip":[1,0],"pts":0,"pick":"H","res":"D","odds":[1.85,3.9,3.9],"avg":[1.82,3.93,3.78],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"Leverkusen","away":"M'gladbach","date":"05/12/2026","hg":3,"ag":1,"pH":0.796,"pD":0.116,"pA":0.088,"xgH":3.54,"xgA":1.24,"tip":[3,1],"pts":4,"pick":"H","res":"H","odds":[1.29,6.5,7.5],"avg":[1.33,6.6,9.6],"win_b365":2.9,"win_avg":3.3,"fav":"H","fav_win":2.9,"value":null,"value_win":null},{"home":"RB Leipzig","away":"Mainz","date":"05/12/2026","hg":1,"ag":3,"pH":0.849,"pD":0.088,"pA":0.063,"xgH":4.15,"xgA":1.28,"tip":[4,1],"pts":0,"pick":"H","res":"A","odds":[1.53,5.0,5.0],"avg":[1.51,4.77,5.08],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":"H","value_win":-10.0},{"home":"Union Berlin","away":"Hamburg","date":"05/12/2026","hg":1,"ag":2,"pH":0.366,"pD":0.288,"pA":0.346,"xgH":1.25,"xgA":1.21,"tip":[1,0],"pts":0,"pick":"H","res":"A","odds":[2.45,3.4,2.8],"avg":[2.42,3.37,2.79],"win_b365":-10.0,"win_avg":-10.0,"fav":"H","fav_win":-10.0,"value":null,"value_win":null},{"home":"Ein Frankfurt","away":"Werder Bremen","date":"05/12/2026","hg":2,"ag":1,"pH":0.4,"pD":0.227,"pA":0.374,"xgH":1.88,"xgA":1.81,"tip":[2,1],"pts":4,"pick":"H","res":"H","odds":[2.0,3.8,3.3],"avg":[2.04,3.87,3.12],"win_b365":10.0,"win_avg":10.4,"fav":"H","fav_win":10.0,"value":"A","value_win":-10.0},{"home":"Schalke 04","away":"Dortmund","date":"06/12/2026","hg":0,"ag":1,"pH":0.162,"pD":0.283,"pA":0.555,"xgH":0.66,"xgA":1.45,"tip":[0,1],"pts":4,"pick":"A","res":"A","odds":[5.0,4.33,1.62],"avg":[4.8,4.19,1.61],"win_b365":6.2,"win_avg":6.1,"fav":"A","fav_win":6.2,"value":"D","value_win":-10.0},{"home":"Elversberg","away":"Stuttgart","date":"06/12/2026","hg":5,"ag":2,"pH":0.339,"pD":0.249,"pA":0.413,"xgH":1.48,"xgA":1.66,"tip":[1,2],"pts":0,"pick":"A","res":"H","odds":[3.6,4.33,1.83],"avg":[3.5,4.2,1.84],"win_b365":-10.0,"win_avg":-10.0,"fav":"A","fav_win":-10.0,"value":"H","value_win":26.0}]}],"params":{"xi":0.12,"ridge":3.0},"ratings":[{"team":"Bayern Munich","att":0.267,"dfn":0.442},{"team":"RB Leipzig","att":0.467,"dfn":-0.05},{"team":"Leverkusen","att":0.333,"dfn":0.037},{"team":"Augsburg","att":0.33,"dfn":-0.001},{"team":"Dortmund","att":-0.14,"dfn":0.441},{"team":"Freiburg","att":0.001,"dfn":0.299},{"team":"Werder Bremen","att":0.19,"dfn":-0.016},{"team":"Paderborn","att":0.039,"dfn":0.075},{"team":"FC Koln","att":-0.163,"dfn":0.213},{"team":"Mainz","att":0.124,"dfn":-0.092},{"team":"Ein Frankfurt","att":0.04,"dfn":-0.02},{"team":"Elversberg","att":0.149,"dfn":-0.297},{"team":"Stuttgart","att":-0.016,"dfn":-0.136},{"team":"Hoffenheim","att":-0.185,"dfn":-0.086},{"team":"Hamburg","att":-0.263,"dfn":-0.08},{"team":"M'gladbach","att":-0.076,"dfn":-0.291},{"team":"Union Berlin","att":-0.432,"dfn":-0.279},{"team":"Schalke 04","att":-0.666,"dfn":-0.16}],"home_adv":1.311,"next":{"md":13,"games":[{"home":"Hamburg","away":"Schalke 04","kick":"Fr 11.12. 20:30","pH":0.569,"pD":0.262,"pA":0.169,"xgH":1.61,"xgA":0.76,"tip":[1,0],"base_tip":[1,0],"base":[0.57,0.262,0.168]},{"home":"Dortmund","away":"Augsburg","kick":"Sa 12.12. 15:30","pH":0.421,"pD":0.264,"pA":0.315,"xgH":1.52,"xgA":1.29,"tip":[2,1],"base_tip":[2,1],"base":[0.444,0.265,0.292]},{"home":"FC Koln","away":"RB Leipzig","kick":"Sa 12.12. 15:30","pH":0.355,"pD":0.24,"pA":0.405,"xgH":1.62,"xgA":1.74,"tip":[1,2],"base_tip":[1,2],"base":[0.347,0.24,0.414]},{"home":"Stuttgart","away":"Union Berlin","kick":"Sa 12.12. 15:30","pH":0.641,"pD":0.199,"pA":0.16,"xgH":2.29,"xgA":1.08,"tip":[2,1],"base_tip":[2,1],"base":[0.661,0.194,0.145]},{"home":"Paderborn","away":"Elversberg","kick":"Sa 12.12. 15:30","pH":0.596,"pD":0.193,"pA":0.21,"xgH":2.49,"xgA":1.46,"tip":[2,1],"base_tip":[2,1],"base":[0.596,0.193,0.21]},{"home":"M'gladbach","away":"Ein Frankfurt","kick":"Sa 12.12. 18:30","pH":0.341,"pD":0.228,"pA":0.431,"xgH":1.7,"xgA":1.92,"tip":[1,2],"base_tip":[1,2],"base":[0.343,0.23,0.427]},{"home":"Mainz","away":"Freiburg","kick":"So 13.12. 15:30","pH":0.399,"pD":0.259,"pA":0.342,"xgH":1.54,"xgA":1.41,"tip":[2,1],"base_tip":[2,1],"base":[0.372,0.257,0.371]},{"home":"Hoffenheim","away":"Bayern Munich","kick":"So 13.12. 17:30","pH":0.191,"pD":0.235,"pA":0.574,"xgH":1.01,"xgA":1.89,"tip":[1,2],"base_tip":[0,1],"base":[0.174,0.229,0.597]},{"home":"Werder Bremen","away":"Leverkusen","kick":"So 13.12. 19:30","pH":0.48,"pD":0.206,"pA":0.314,"xgH":2.31,"xgA":1.87,"tip":[2,1],"base_tip":[2,1],"base":[0.421,0.215,0.364]}],"adj":{"Dortmund":{"att":0.981,"def":1.059},"Bayern Munich":{"att":0.908,"def":1.094},"RB Leipzig":{"att":0.99,"def":1.015},"Leverkusen":{"att":0.961,"def":1.111},"Stuttgart":{"att":0.959,"def":1.096},"Ein Frankfurt":{"att":1.0,"def":1.008},"Freiburg":{"att":0.926,"def":1.03},"Werder Bremen":{"att":1.0,"def":1.008},"Hoffenheim":{"att":0.965,"def":1.075},"Augsburg":{"att":1.0,"def":1.0},"Mainz":{"att":0.998,"def":1.019},"M'gladbach":{"att":1.0,"def":1.016},"FC Koln":{"att":1.0,"def":1.0},"Union Berlin":{"att":0.973,"def":1.032},"Hamburg":{"att":1.0,"def":1.008},"Schalke 04":{"att":1.0,"def":1.0},"Paderborn":{"att":1.0,"def":1.0},"Elversberg":{"att":1.0,"def":1.0}},"notes":{"Bayern Munich":"Ohne Kane (Sprunggelenk), Musiala (Muskel), Gnabry (Muskel), Neuer (Fuß), Laimer (OP, ca. 3 Monate), Saibari. Upamecano und Urbig fraglich. Di. 8.12. Champions League gegen Slavia Prag. Wechselgerüchte um Boey und Ito (beide offen für einen Abgang), beide aber keine Stammkräfte.","Hoffenheim":"Kabak gesperrt (4 Spiele). Abwehr dünn: Hranac, Burger, Gendrey, De Cat, Hajdari fehlen. Do. 10.12. Europa League in Anderlecht, nur 2 Tage Pause. Burger stünde bei vier Gelben, fehlt aber ohnehin.","Leverkusen":"Andrich (Wade), Terrier (Muskel), Vázquez, Eichhorn fehlen, Medina gesperrt. Do. 10.12. Europa League gegen Beşiktaş, Anstoß Sonntag 19:30. Wechselgerüchte: Laut Sport Bild soll im Januar einer von Andrich, Tillman oder Vázquez gehen; Tillman wird mit der Premier League in Verbindung gebracht, das kann Unruhe bringen. Medina sitzt seine Rotsperre ab.","Werder Bremen":"Lange Liste: Stage, Njinmah, Musah, Agu, N'Diaye, Alvero, Topp fehlen, Stark fraglich. Gelbsperre droht: Deman (vier Gelbe).","Dortmund":"Can, Lerma, Inácio, Reggiani, Konstantelias, Karetsas fehlen; Svensson, Ryerson, Anton fraglich. Mi. 9.12. Champions League gegen Inter. Gelbsperre droht: Nmecha steht bei vier Gelben Karten, die nächste kostet ihn das folgende Spiel.","Augsburg":"Gouweleeuw, Banks, Matsima, Massengo, Mounié fehlen.","FC Koln":"Sieben Ausfälle, u. a. Skhiri, Hubers, van den Berg, Castro-Montes, Dallinga.","RB Leipzig":"Ouédraogo, Seiwald, Guiu, Estève fehlen. Di. 8.12. Champions League bei Manchester United.","Stuttgart":"Chabot, Jeltsch, Spalt fehlen, Mittelstädt fraglich. Mi. 9.12. Champions League gegen Lille. Stergiou und Al-Dakhil sollen wechseln wollen, spielen aber kaum eine Rolle.","Union Berlin":"Trainerwechsel: Lustrinelli am 28.11. entlassen, Jess Thorup verlor sein erstes Spiel 1:2 gegen den HSV. Abstiegsplatz. Khedira, Skov, Uduokhai, Juranović, Nsoki, Markgraf fehlen. Gelbsperre droht: Haberer (vier Gelbe).","Elversberg":"Campbell, Seifert, Mickelson fehlen.","M'gladbach":"Hack, Ullrich, Leopold, Hashioka, Fleck, Leszczynski fehlen. Gelbsperre droht: Diks und Machino stehen bei vier Gelben, beide müssen vorsichtiger in Zweikämpfe gehen. Tabellenletzter, Unruhe im Verein und Druck auf Trainer Blessin; Gladbach wirbt um Leverkusens Andrich.","Ein Frankfurt":"Dōan und Højlund (beide Sprunggelenk), Ngankam fehlen. Gelbsperre droht: Onyedika (vier Gelbe), wichtiger Sechser.","Mainz":"Silas (Schienbeinbruch), Kohr, Potulski fehlen, Mwene fraglich.","Freiburg":"Do. 10.12. Conference League gegen Panathinaikos, Sonntag schon wieder in Mainz. Scherhant fraglich.","Hamburg":"Lokonga, Remberg, Muheim, Poulsen, Nadir fehlen. Gelbsperre droht: Omari (vier Gelbe).","Schalke 04":"Wöber, Vozár, Schallenberg, Lasme, Dina Ebimbe fehlen, Becker fraglich.","Paderborn":"Hoffmeier und Gayret fehlen, sonst fast komplett."},"squad":{"Dortmund":"Stammelf laut kicker-Noten: Schnitt 3.16, voraussichtlich 3.16. Svensson fraglich; Ryerson fraglich; Anton fraglich. Belastung/Schonung: Champions League gegen Inter am Mittwoch, kaum Spielraum zum Schonen. Eingespieltheit: gut.","Bayern Munich":"Stammelf laut kicker-Noten: Schnitt 3.09, voraussichtlich 3.16. Kane (Note 2.67) fehlt, Ersatz Luis Diaz (3.44); Upamecano fraglich; Urbig fraglich. Systemumstellung: Ohne Kane kein echter Mittelstürmer, Angriff muss umgebaut werden. Belastung/Schonung: Kann gegen Slavia Prag Kräfte schonen. Eingespieltheit: beeinträchtigt.","RB Leipzig":"Stammelf laut kicker-Noten: Schnitt 3.24, voraussichtlich 3.24. Keine Stammkraft fehlt. Belastung/Schonung: Auswärts bei Manchester United, Gruda zuletzt schon rotiert. Eingespieltheit: gut.","Leverkusen":"Stammelf laut kicker-Noten: Schnitt 3.11, voraussichtlich 3.21. Medina (Note 2.95) fehlt, Ersatz ohne Stammplatz (4.10). Belastung/Schonung: Europa League gegen Beşiktaş am Donnerstag, Schick zuletzt geschont. Eingespieltheit: gut.","Stuttgart":"Stammelf laut kicker-Noten: Schnitt 3.55, voraussichtlich 3.58. Chabot (Note 2.95) fehlt, Ersatz Vagnoman (3.25); Mittelstädt fraglich. Systemumstellung: Beide Stamm-Innenverteidiger fehlen, Dreier- oder Viererkette offen. Belastung/Schonung: Champions League gegen Lille. Eingespieltheit: beeinträchtigt.","Ein Frankfurt":"Stammelf laut kicker-Noten: Schnitt 3.55, voraussichtlich 3.50. Doan (Note 3.80) fehlt, Ersatz Uzun (3.31). Eingespieltheit: gut.","Freiburg":"Stammelf laut kicker-Noten: Schnitt 3.06, voraussichtlich 3.06. Scherhant fraglich. Belastung/Schonung: Conference League am Donnerstag, Rotation am Sonntag wahrscheinlich. Eingespieltheit: gut.","Werder Bremen":"Stammelf laut kicker-Noten: Schnitt 3.25, voraussichtlich 3.25. Keine Stammkraft fehlt. Eingespieltheit: gut.","Hoffenheim":"Stammelf laut kicker-Noten: Schnitt 3.21, voraussichtlich 3.27. Kabak (Note 3.17) fehlt, Ersatz Rots (3.81). Belastung/Schonung: Europa League in Anderlecht am Donnerstag; Abwehrchef Kabak gesperrt. Eingespieltheit: gut.","Augsburg":"Stammelf laut kicker-Noten: Schnitt 3.40, voraussichtlich 3.36. Massengo (Note 3.56) fehlt, Ersatz Claude-Maurice (3.14). Eingespieltheit: gut.","Mainz":"Stammelf laut kicker-Noten: Schnitt 3.63, voraussichtlich 3.66. Potulski (Note 3.95) fehlt, Ersatz Mwene (4.22); Mwene fraglich. Eingespieltheit: gut.","M'gladbach":"Stammelf laut kicker-Noten: Schnitt 3.77, voraussichtlich 3.73. Hack (Note 4.50) fehlt, Ersatz Uno (4.00). Eingespieltheit: gut.","FC Koln":"Stammelf laut kicker-Noten: Schnitt 3.48, voraussichtlich 3.48. Keine Stammkraft fehlt. Eingespieltheit: gut.","Union Berlin":"Stammelf laut kicker-Noten: Schnitt 3.87, voraussichtlich 3.89. Khedira (Note 3.95) fehlt, Ersatz ohne Stammplatz (4.10). Eingespieltheit: beeinträchtigt.","Hamburg":"Stammelf laut kicker-Noten: Schnitt 4.01, voraussichtlich 4.01. Keine Stammkraft fehlt. Eingespieltheit: gut.","Schalke 04":"Stammelf laut kicker-Noten: Schnitt 3.61, voraussichtlich 3.59. Dina (Note 4.14) fehlt, Ersatz Ljubicic (3.93); Becker fraglich. Eingespieltheit: gut.","Paderborn":"Stammelf laut kicker-Noten: Schnitt 3.27, voraussichtlich 3.27. Keine Stammkraft fehlt. Eingespieltheit: gut.","Elversberg":"Stammelf laut kicker-Noten: Schnitt 3.41, voraussichtlich 3.41. Keine Stammkraft fehlt. Eingespieltheit: gut."},"grades":{"Dortmund":[3.16,3.16],"Bayern Munich":[3.09,3.16],"RB Leipzig":[3.24,3.24],"Leverkusen":[3.11,3.21],"Stuttgart":[3.55,3.58],"Ein Frankfurt":[3.55,3.5],"Freiburg":[3.06,3.06],"Werder Bremen":[3.25,3.25],"Hoffenheim":[3.21,3.27],"Augsburg":[3.4,3.36],"Mainz":[3.63,3.66],"M'gladbach":[3.77,3.73],"FC Koln":[3.48,3.48],"Union Berlin":[3.87,3.89],"Hamburg":[4.01,4.01],"Schalke 04":[3.61,3.59],"Paderborn":[3.27,3.27],"Elversberg":[3.41,3.41]}}};
+const R = [{"MD":1,"h":"Bayern Munich","a":"Stuttgart","hg":5,"ag":1},{"MD":1,"h":"Elversberg","a":"Leverkusen","hg":3,"ag":2},{"MD":1,"h":"FC Koln","a":"Hoffenheim","hg":3,"ag":2},{"MD":1,"h":"Mainz","a":"Paderborn","hg":0,"ag":0},{"MD":1,"h":"RB Leipzig","a":"M'gladbach","hg":3,"ag":0},{"MD":1,"h":"Union Berlin","a":"Ein Frankfurt","hg":3,"ag":3},{"MD":1,"h":"Dortmund","a":"Hamburg","hg":2,"ag":0},{"MD":1,"h":"Freiburg","a":"Werder Bremen","hg":4,"ag":1},{"MD":1,"h":"Augsburg","a":"Schalke 04","hg":3,"ag":0},{"MD":2,"h":"Stuttgart","a":"FC Koln","hg":4,"ag":1},{"MD":2,"h":"Hoffenheim","a":"Dortmund","hg":2,"ag":3},{"MD":2,"h":"Leverkusen","a":"Union Berlin","hg":4,"ag":0},{"MD":2,"h":"M'gladbach","a":"Elversberg","hg":3,"ag":4},{"MD":2,"h":"Paderborn","a":"Freiburg","hg":0,"ag":1},{"MD":2,"h":"Werder Bremen","a":"RB Leipzig","hg":3,"ag":1},{"MD":2,"h":"Schalke 04","a":"Bayern Munich","hg":0,"ag":0},{"MD":2,"h":"Hamburg","a":"Mainz","hg":0,"ag":5},{"MD":2,"h":"Ein Frankfurt","a":"Augsburg","hg":1,"ag":4},{"MD":3,"h":"Union Berlin","a":"Schalke 04","hg":1,"ag":3},{"MD":3,"h":"Augsburg","a":"Leverkusen","hg":2,"ag":2},{"MD":3,"h":"Dortmund","a":"Paderborn","hg":3,"ag":0},{"MD":3,"h":"Freiburg","a":"M'gladbach","hg":5,"ag":0},{"MD":3,"h":"Hoffenheim","a":"Stuttgart","hg":2,"ag":1},{"MD":3,"h":"Mainz","a":"Ein Frankfurt","hg":1,"ag":3},{"MD":3,"h":"FC Koln","a":"Werder Bremen","hg":1,"ag":1},{"MD":3,"h":"RB Leipzig","a":"Hamburg","hg":5,"ag":0},{"MD":3,"h":"Elversberg","a":"Bayern Munich","hg":1,"ag":2},{"MD":4,"h":"Bayern Munich","a":"Union Berlin","hg":7,"ag":0},{"MD":4,"h":"Ein Frankfurt","a":"Freiburg","hg":2,"ag":2},{"MD":4,"h":"Hamburg","a":"FC Koln","hg":2,"ag":1},{"MD":4,"h":"M'gladbach","a":"Mainz","hg":3,"ag":4},{"MD":4,"h":"Werder Bremen","a":"Augsburg","hg":3,"ag":2},{"MD":4,"h":"Stuttgart","a":"Dortmund","hg":0,"ag":1},{"MD":4,"h":"Leverkusen","a":"RB Leipzig","hg":2,"ag":0},{"MD":4,"h":"Schalke 04","a":"Elversberg","hg":0,"ag":0},{"MD":4,"h":"Paderborn","a":"Hoffenheim","hg":3,"ag":1},{"MD":5,"h":"Dortmund","a":"Werder Bremen","hg":2,"ag":2},{"MD":5,"h":"Augsburg","a":"Bayern Munich","hg":2,"ag":2},{"MD":5,"h":"Hoffenheim","a":"Hamburg","hg":2,"ag":3},{"MD":5,"h":"Mainz","a":"Leverkusen","hg":3,"ag":4},{"MD":5,"h":"Paderborn","a":"Stuttgart","hg":0,"ag":2},{"MD":5,"h":"Union Berlin","a":"Elversberg","hg":1,"ag":0},{"MD":5,"h":"RB Leipzig","a":"Ein Frankfurt","hg":6,"ag":0},{"MD":5,"h":"FC Koln","a":"M'gladbach","hg":2,"ag":1},{"MD":5,"h":"Freiburg","a":"Schalke 04","hg":2,"ag":1},{"MD":6,"h":"Ein Frankfurt","a":"FC Koln","hg":1,"ag":0},{"MD":6,"h":"Elversberg","a":"Augsburg","hg":4,"ag":3},{"MD":6,"h":"Hamburg","a":"Stuttgart","hg":1,"ag":0},{"MD":6,"h":"Schalke 04","a":"Mainz","hg":0,"ag":1},{"MD":6,"h":"Union Berlin","a":"Dortmund","hg":0,"ag":0},{"MD":6,"h":"Werder Bremen","a":"Paderborn","hg":2,"ag":2},{"MD":6,"h":"Bayern Munich","a":"RB Leipzig","hg":6,"ag":1},{"MD":6,"h":"Leverkusen","a":"Freiburg","hg":2,"ag":1},{"MD":6,"h":"M'gladbach","a":"Hoffenheim","hg":1,"ag":2},{"MD":7,"h":"Stuttgart","a":"M'gladbach","hg":2,"ag":3},{"MD":7,"h":"Augsburg","a":"Union Berlin","hg":1,"ag":1},{"MD":7,"h":"FC Koln","a":"Schalke 04","hg":0,"ag":0},{"MD":7,"h":"Mainz","a":"Werder Bremen","hg":2,"ag":3},{"MD":7,"h":"Paderborn","a":"Hamburg","hg":1,"ag":0},{"MD":7,"h":"RB Leipzig","a":"Elversberg","hg":4,"ag":0},{"MD":7,"h":"Dortmund","a":"Ein Frankfurt","hg":1,"ag":0},{"MD":7,"h":"Hoffenheim","a":"Leverkusen","hg":3,"ag":0},{"MD":7,"h":"Freiburg","a":"Bayern Munich","hg":1,"ag":3},{"MD":8,"h":"Elversberg","a":"Mainz","hg":4,"ag":1},{"MD":8,"h":"Augsburg","a":"Freiburg","hg":1,"ag":2},{"MD":8,"h":"Leverkusen","a":"Stuttgart","hg":2,"ag":4},{"MD":8,"h":"M'gladbach","a":"Paderborn","hg":0,"ag":0},{"MD":8,"h":"Schalke 04","a":"RB Leipzig","hg":0,"ag":2},{"MD":8,"h":"Werder Bremen","a":"Hoffenheim","hg":2,"ag":0},{"MD":8,"h":"Bayern Munich","a":"Dortmund","hg":2,"ag":2},{"MD":8,"h":"Union Berlin","a":"FC Koln","hg":1,"ag":1},{"MD":8,"h":"Ein Frankfurt","a":"Hamburg","hg":3,"ag":1},{"MD":9,"h":"Hamburg","a":"M'gladbach","hg":3,"ag":1},{"MD":9,"h":"Dortmund","a":"Elversberg","hg":2,"ag":1},{"MD":9,"h":"Mainz","a":"Bayern Munich","hg":1,"ag":2},{"MD":9,"h":"Paderborn","a":"Ein Frankfurt","hg":2,"ag":2},{"MD":9,"h":"RB Leipzig","a":"Augsburg","hg":5,"ag":2},{"MD":9,"h":"Stuttgart","a":"Werder Bremen","hg":1,"ag":0},{"MD":9,"h":"FC Koln","a":"Leverkusen","hg":1,"ag":2},{"MD":9,"h":"Freiburg","a":"Union Berlin","hg":2,"ag":0},{"MD":9,"h":"Hoffenheim","a":"Schalke 04","hg":2,"ag":1},{"MD":10,"h":"Bayern Munich","a":"FC Koln","hg":1,"ag":1},{"MD":10,"h":"Ein Frankfurt","a":"Hoffenheim","hg":1,"ag":0},{"MD":10,"h":"Elversberg","a":"Freiburg","hg":0,"ag":1},{"MD":10,"h":"Leverkusen","a":"Paderborn","hg":4,"ag":0},{"MD":10,"h":"M'gladbach","a":"Dortmund","hg":0,"ag":1},{"MD":10,"h":"Union Berlin","a":"RB Leipzig","hg":1,"ag":5},{"MD":10,"h":"Schalke 04","a":"Stuttgart","hg":0,"ag":0},{"MD":10,"h":"Augsburg","a":"Mainz","hg":3,"ag":1},{"MD":10,"h":"Werder Bremen","a":"Hamburg","hg":4,"ag":0},{"MD":11,"h":"Werder Bremen","a":"M'gladbach","hg":3,"ag":3},{"MD":11,"h":"FC Koln","a":"Elversberg","hg":5,"ag":0},{"MD":11,"h":"Hamburg","a":"Bayern Munich","hg":0,"ag":0},{"MD":11,"h":"Mainz","a":"Union Berlin","hg":2,"ag":1},{"MD":11,"h":"Paderborn","a":"Schalke 04","hg":8,"ag":1},{"MD":11,"h":"Stuttgart","a":"Ein Frankfurt","hg":2,"ag":2},{"MD":11,"h":"Freiburg","a":"RB Leipzig","hg":2,"ag":2},{"MD":11,"h":"Hoffenheim","a":"Augsburg","hg":0,"ag":4},{"MD":11,"h":"Dortmund","a":"Leverkusen","hg":1,"ag":2},{"MD":12,"h":"Bayern Munich","a":"Paderborn","hg":1,"ag":0},{"MD":12,"h":"Augsburg","a":"FC Koln","hg":2,"ag":0},{"MD":12,"h":"Freiburg","a":"Hoffenheim","hg":1,"ag":1},{"MD":12,"h":"Leverkusen","a":"M'gladbach","hg":3,"ag":1},{"MD":12,"h":"RB Leipzig","a":"Mainz","hg":1,"ag":3},{"MD":12,"h":"Union Berlin","a":"Hamburg","hg":1,"ag":2},{"MD":12,"h":"Ein Frankfurt","a":"Werder Bremen","hg":2,"ag":1},{"MD":12,"h":"Schalke 04","a":"Dortmund","hg":0,"ag":1},{"MD":12,"h":"Elversberg","a":"Stuttgart","hg":5,"ag":2}];
+const ST = {
+ "bets": [
+  {
+   "name": "Value-Wetten, Modell × Quote > 1,0",
+   "bets": 98,
+   "wins": 35,
+   "profit": 106.4,
+   "roi": 10.9,
+   "cum": [
+    0.0,
+    -1.2,
+    2.8,
+    -28.9,
+    -6.6,
+    -76.6,
+    -146.6,
+    -107.3,
+    -44.8,
+    -69.2,
+    102.5,
+    117.5,
+    106.4
+   ]
+  },
+  {
+   "name": "Immer Unentschieden",
+   "bets": 108,
+   "wins": 24,
+   "profit": 100.8,
+   "roi": 9.3,
+   "cum": [
+    0.0,
+    -14.0,
+    -29.0,
+    -40.0,
+    -54.0,
+    -4.0,
+    -8.7,
+    -22.2,
+    19.3,
+    -32.7,
+    47.3,
+    151.8,
+    100.8
+   ]
+  },
+  {
+   "name": "Modell-Tipp, bessere Quote (bet365 oder Ø)",
+   "bets": 108,
+   "wins": 60,
+   "profit": 97.6,
+   "roi": 9.0,
+   "cum": [
+    0.0,
+    70.7,
+    111.0,
+    127.1,
+    160.1,
+    144.3,
+    102.3,
+    77.3,
+    81.4,
+    120.9,
+    161.2,
+    106.2,
+    97.6
+   ]
+  },
+  {
+   "name": "Modell-Tipp, bet365",
+   "bets": 108,
+   "wins": 60,
+   "profit": 94.0,
+   "roi": 8.7,
+   "cum": [
+    0.0,
+    70.3,
+    110.2,
+    126.2,
+    158.9,
+    143.1,
+    101.1,
+    75.9,
+    79.6,
+    118.7,
+    158.5,
+    103.5,
+    94.0
+   ]
+  },
+  {
+   "name": "Immer Heimsieg",
+   "bets": 108,
+   "wins": 53,
+   "profit": 22.9,
+   "roi": 2.1,
+   "cum": [
+    0.0,
+    70.3,
+    52.8,
+    29.1,
+    62.3,
+    47.5,
+    68.5,
+    58.5,
+    44.2,
+    52.0,
+    41.6,
+    12.6,
+    22.9
+   ]
+  },
+  {
+   "name": "Value-Wetten, Modell × Quote > 1,1",
+   "bets": 75,
+   "wins": 21,
+   "profit": 9.3,
+   "roi": 1.2,
+   "cum": [
+    0.0,
+    -1.2,
+    12.8,
+    -12.5,
+    10.3,
+    -39.7,
+    -99.7,
+    -65.2,
+    -75.2,
+    -120.4,
+    33.3,
+    33.3,
+    9.3
+   ]
+  },
+  {
+   "name": "Mischmodell (halb Modell, halb Quoten)",
+   "bets": 108,
+   "wins": 60,
+   "profit": -10.5,
+   "roi": -1.0,
+   "cum": [
+    0.0,
+    20.3,
+    25.0,
+    13.0,
+    2.4,
+    2.6,
+    -18.9,
+    -44.1,
+    -50.9,
+    -11.8,
+    28.0,
+    -1.0,
+    -10.5
+   ]
+  },
+  {
+   "name": "Immer Buchmacher-Favorit",
+   "bets": 108,
+   "wins": 60,
+   "profit": -28.3,
+   "roi": -2.6,
+   "cum": [
+    0.0,
+    -8.5,
+    -3.8,
+    -15.8,
+    -30.9,
+    -7.7,
+    18.3,
+    -6.9,
+    -41.7,
+    -2.6,
+    10.2,
+    -18.8,
+    -28.3
+   ]
+  },
+  {
+   "name": "Value-Wetten, Modell × Quote > 1,25",
+   "bets": 54,
+   "wins": 14,
+   "profit": -50.2,
+   "roi": -9.3,
+   "cum": [
+    0.0,
+    18.8,
+    32.8,
+    -10.5,
+    0.3,
+    -39.7,
+    -69.7,
+    -47.2,
+    -27.2,
+    -77.2,
+    -40.2,
+    -20.2,
+    -50.2
+   ]
+  },
+  {
+   "name": "Modell nur bei mind. 55 % Sicherheit",
+   "bets": 42,
+   "wins": 21,
+   "profit": -95.0,
+   "roi": -22.6,
+   "cum": [
+    0.0,
+    0.0,
+    -20.0,
+    -29.7,
+    -49.3,
+    -72.8,
+    -90.6,
+    -111.4,
+    -113.4,
+    -97.8,
+    -70.5,
+    -85.5,
+    -95.0
+   ]
+  },
+  {
+   "name": "Immer Außenseiter",
+   "bets": 108,
+   "wins": 21,
+   "profit": -168.7,
+   "roi": -15.6,
+   "cum": [
+    0.0,
+    -4.0,
+    -50.7,
+    -61.7,
+    -75.7,
+    -95.7,
+    -143.7,
+    -42.2,
+    -58.2,
+    -110.2,
+    -160.2,
+    -167.7,
+    -168.7
+   ]
+  },
+  {
+   "name": "Immer Auswärtssieg",
+   "bets": 108,
+   "wins": 31,
+   "profit": -212.5,
+   "roi": -19.7,
+   "cum": [
+    0.0,
+    -90.0,
+    -40.5,
+    -56.8,
+    -97.3,
+    -79.3,
+    -126.3,
+    -87.7,
+    -98.2,
+    -156.9,
+    -196.7,
+    -216.7,
+    -212.5
+   ]
+  }
+ ],
+ "kicktipp": [
+  {
+   "name": "Favorit gewinnt 2:1, sonst 1:1",
+   "pts": 163
+  },
+  {
+   "name": "Nur Buchmacherquoten",
+   "pts": 161
+  },
+  {
+   "name": "Eigenes Modell (Form + Stärke)",
+   "pts": 159
+  },
+  {
+   "name": "Mischmodell (halb Modell, halb Quoten)",
+   "pts": 159
+  },
+  {
+   "name": "Immer 2:1 für das Heimteam",
+   "pts": 136
+  },
+  {
+   "name": "Immer 1:1",
+   "pts": 58
+  }
+ ],
+ "n": 108
+};
+const isB = g => g.home=="Dortmund" || g.away=="Dortmund";
+const isG = g => g.home=="M'gladbach" || g.away=="M'gladbach";
+const prio = g => isB(g)?2:isG(g)?1:0;
+const NAME = {"Bayern Munich":"FC Bayern","Dortmund":"Dortmund","RB Leipzig":"RB Leipzig","Leverkusen":"Leverkusen","Stuttgart":"Stuttgart","Ein Frankfurt":"Frankfurt","Freiburg":"Freiburg","Werder Bremen":"Werder Bremen","Hoffenheim":"Hoffenheim","Augsburg":"Augsburg","Mainz":"Mainz 05","M'gladbach":"Gladbach","FC Koln":"1. FC Köln","Union Berlin":"Union Berlin","Hamburg":"Hamburger SV","Schalke 04":"Schalke 04","Paderborn":"Paderborn","Elversberg":"Elversberg"};
+const nm = t => NAME[t] || t;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("de-DE",{minimumFractionDigits:0,maximumFractionDigits:0}) + " €";
+const pct = v => Math.round(v*100) + " %";
+const dec = v => v.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+// Tabelle und Form aus den Ergebnissen
+const T = {};
+const sorted = R.slice().sort((a,b)=>a.MD-b.MD);
+for (const r of sorted) {
+  for (const [t,gf,ga] of [[r.h,r.hg,r.ag],[r.a,r.ag,r.hg]]) {
+    const o = T[t] ||= {t, sp:0, s:0, u:0, n:0, tf:0, ta:0, form:[]};
+    o.sp++; o.tf+=gf; o.ta+=ga;
+    const k = gf>ga?"W":gf==ga?"D":"L"; o[k=="W"?"s":k=="D"?"u":"n"]++; o.form.push(k);
+  }
+}
+const table = Object.values(T).map(o=>({...o, pkt:o.s*3+o.u, diff:o.tf-o.ta})).sort((a,b)=>b.pkt-a.pkt||b.diff-a.diff||b.tf-a.tf);
+const rank = {}; table.forEach((o,i)=>rank[o.t]=i+1);
+const formHtml = t => '<span class="form" aria-label="Form">' + T[t].form.slice(-5).map(k=>`<i class="f${k}" title="${k=="W"?"Sieg":k=="D"?"Remis":"Niederlage"}"></i>`).join("") + "</span>";
+
+// Kopf und Tipps
+const N = D.next;
+document.getElementById("title").textContent = N.md + ". Spieltag: die Tipps";
+const all = D.matchdays.flatMap(m=>m.games);
+const totPts = all.reduce((s,g)=>s+g.pts,0), win = all.reduce((s,g)=>s+g.win_b365,0);
+const tend = all.filter(g=>g.pts>0).length;
+document.getElementById("kpis").innerHTML = [
+  [totPts, `Kicktipp-Punkte in ${all.length} Spielen (${dec(totPts/all.length)} je Spiel)`],
+  [pct(tend/all.length), `Tendenz richtig, ${all.filter(g=>g.pts==4).length}-mal exakt`],
+  [eur(win), `bei 10 € je Spiel, Quoten bet365`]
+].map(([v,l])=>`<div class="kpi"><div class="num">${esc(v)}</div><small>${esc(l)}</small></div>`).join("");
+
+const order = N.games.slice().sort((a,b)=>prio(b)-prio(a));
+document.getElementById("tiles").innerHTML = order.map(g => {
+  const changed = g.tip[0]!=g.base_tip[0] || g.tip[1]!=g.base_tip[1];
+  const note = N.notes[g.home] || "", note2 = N.notes[g.away] || "";
+  const fh = N.adj[g.home]||{}, fa = N.adj[g.away]||{};
+  const fx = (f) => f.att||f.def ? `Tore ${Math.round(((f.att||1)-1)*100)} %, Gegentore +${Math.round(((f.def||1)-1)*100)} %` : "keine Abschläge";
+  return `<article class="tile${isB(g)?" bvb":isG(g)?" bmg":""}">
+   <div class="when"><span>${isB(g)?'<span class="badge">BVB-Spiel</span> ':isG(g)?'<span class="badge g">Gladbach-Spiel</span> ':""}${esc(g.kick)}</span><span>Platz ${rank[g.home]} gegen ${rank[g.away]}</span></div>
+   <div class="board"><div class="team">${esc(nm(g.home))}<br>${formHtml(g.home)}</div>
+    <div class="score${changed?" chg":""}" title="Tipp">${g.tip[0]}:${g.tip[1]}</div>
+    <div class="team r">${esc(nm(g.away))}<br>${formHtml(g.away)}</div></div>
+   <div class="bar" role="img" aria-label="Heimsieg ${pct(g.pH)}, Remis ${pct(g.pD)}, Auswärtssieg ${pct(g.pA)}">
+    <span class="bH" style="flex-basis:${g.pH*100}%">${pct(g.pH)}</span><span class="bD" style="flex-basis:${g.pD*100}%">${pct(g.pD)}</span><span class="bA" style="flex-basis:${g.pA*100}%">${pct(g.pA)}</span></div>
+   <div class="meta"><span>Erwartete Tore ${dec(g.xgH)} : ${dec(g.xgA)}</span><span>Faire Quote ${dec(1/g.pH)} · ${dec(1/g.pD)} · ${dec(1/g.pA)}</span></div>
+   <details class="why"><summary>Warum${changed?` (ohne Ausfälle wäre es ${g.base_tip[0]}:${g.base_tip[1]})`:""}</summary>
+    <p><b>${esc(nm(g.home))}</b> (${esc(fx(fh))}): ${esc((N.squad||{})[g.home]||"")} ${esc(note)}</p>
+    <p><b>${esc(nm(g.away))}</b> (${esc(fx(fa))}): ${esc((N.squad||{})[g.away]||"")} ${esc(note2)}</p>
+    <p>Ohne diese Faktoren: ${pct(g.base[0])} / ${pct(g.base[1])} / ${pct(g.base[2])}.</p></details>
+  </article>`;
+}).join("");
+
+// Bilanz
+const strat = [["win_b365","var(--red)",3],["fav_win","var(--mut)",2],["value_win","var(--a)",2]];
+const cum = strat.map(([k])=>{let s=0;return [0, ...D.matchdays.map(m=>s+=m.games.reduce((a,g)=>a+(g[k]||0),0))];});
+const avgWin = all.reduce((s,g)=>s+g.win_avg,0), favWin = all.reduce((s,g)=>s+g.fav_win,0);
+const vb = all.filter(g=>g.value), vWin = vb.reduce((s,g)=>s+g.value_win,0);
+const stake = all.length*10;
+document.getElementById("bTitle").textContent = win>=0 ? `Nach ${D.matchdays.length} Spieltagen hätte das Modell ${eur(win)} gewonnen` : `Nach ${D.matchdays.length} Spieltagen stünde das Modell bei ${eur(win)}`;
+document.getElementById("bLead").textContent = `Einsatz 10 € auf jedes der ${all.length} Spiele, zusammen ${stake.toLocaleString("de-DE")} €. Rendite ${dec(win/stake*100)} % bei bet365, ${dec(avgWin/stake*100)} % beim Durchschnitt aller Anbieter. Wer stets auf den Buchmacher-Favoriten gesetzt hätte, läge bei ${eur(favWin)}.`;
+const cls = v => v>=0?"pos":"neg";
+document.getElementById("stats").innerHTML = [
+  [all.filter(g=>g.pts==4).length, "exakte Ergebnisse (4 Punkte)"],
+  [all.filter(g=>g.pts==3).length, "richtige Tordifferenz (3 Punkte)"],
+  [all.filter(g=>g.pts==2).length, "nur Tendenz richtig (2 Punkte)"],
+  [all.filter(g=>g.pts==0).length, "daneben"],
+  [`<span class="${cls(avgWin)}">${eur(avgWin)}</span>`, "Modell-Tipp zum Marktdurchschnitt"],
+  [`<span class="${cls(vWin)}">${eur(vWin)}</span>`, `${vb.length} Value-Wetten: nur wenn Modell × Quote über 1,10 liegt`],
+  [pct(all.filter(g=>g.fav==g.res).length/all.length), "Treffer des Buchmacher-Favoriten"],
+  [pct(all.filter(g=>g.pick==g.res).length/all.length), "Treffer der Modell-Tendenz"]
+].map(([v,l])=>`<div class="stat"><div class="num">${v}</div><small>${esc(l)}</small></div>`).join("");
+
+const svg = document.getElementById("chart"), fig = document.getElementById("fig");
+const draw = () => {
+  const W = svg.clientWidth, H = svg.clientHeight, m = {l:52,r:W<520?14:70,t:16,b:34};
+  const vals = cum.flat(), lo = Math.min(...vals), hi = Math.max(...vals);
+  const step = 50, y0 = Math.floor(lo/step)*step, y1 = Math.ceil(hi/step)*step;
+  const n = cum[0].length-1, X = i => m.l + i*(W-m.l-m.r)/n, Y = v => m.t + (y1-v)*(H-m.t-m.b)/(y1-y0||1);
+  let s = "";
+  for (let v=y0; v<=y1; v+=step) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==0?"currentColor":"var(--rule)"}" stroke-width="${v==0?1.2:1}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v>0?"+":""}${v} €</text>`;
+  for (let i=0;i<=n;i++) if (W>=520 || i%2==0) s += `<text x="${X(i)}" y="${H-10}" text-anchor="middle">${i==0?"Start":i}</text>`;
+  cum.forEach((c,k)=>{ s += `<polyline fill="none" stroke="${strat[k][1]}" stroke-width="${strat[k][2]}" stroke-linejoin="round" points="${c.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`; });
+  const last = cum[0][n];
+  s += `<circle cx="${X(n)}" cy="${Y(last)}" r="5" fill="var(--red)"/>`;
+  if (W>=520) s += `<text x="${X(n)+8}" y="${Y(last)+4}" style="font-weight:600">${eur(last)}</text>`;
+  svg.innerHTML = s; svg.style.color = getComputedStyle(document.body).color;
+};
+const ro = new ResizeObserver(draw); ro.observe(fig);
+
+const res = g => `${g.hg}:${g.ag}`;
+const pickTxt = {H:"1",D:"X",A:"2"};
+document.getElementById("mdlist").innerHTML = D.matchdays.slice().reverse().map(m => {
+  const p = m.games.reduce((s,g)=>s+g.pts,0), w = m.games.reduce((s,g)=>s+g.win_b365,0), hit = m.games.filter(g=>g.pts>0).length;
+  return `<details><summary><b>${m.md}. Spieltag</b><span class="pill">${p} Punkte</span><span class="pill">${hit} von ${m.games.length} Tendenzen</span><span class="pill ${cls(w)}">${eur(w)}</span></summary>
+  <div class="scroll"><table><thead><tr><th>Spiel</th><th class="n">Ergebnis</th><th class="n">Tipp</th><th class="n">Punkte</th><th class="n">1 · X · 2 (bet365)</th><th class="n">Wette</th><th class="n">Gewinn</th></tr></thead><tbody>
+  ${m.games.map(g=>`<tr${isB(g)?' class="bvbrow"':isG(g)?' class="bmgrow"':''}><td>${esc(nm(g.home))} – ${esc(nm(g.away))}</td><td class="n">${res(g)}</td><td class="n">${g.tip[0]}:${g.tip[1]}</td><td class="n"><span class="pill p${g.pts}">${g.pts}</span></td><td class="n">${g.odds.map(dec).join(" · ")}</td><td class="n">${pickTxt[g.pick]} zu ${dec(g.odds["HDA".indexOf(g.pick)])}</td><td class="n ${cls(g.win_b365)}">${eur(g.win_b365)}</td></tr>`).join("")}
+  </tbody></table></div></details>`;
+}).join("");
+
+// Strategien
+{
+const b = ST.bets, mx = Math.max(...b.map(x=>Math.abs(x.profit)));
+const best = b[0], mod = b.find(x=>x.name=="Modell-Tipp, bet365"), draw = b.find(x=>x.name=="Immer Unentschieden"), fav = b.find(x=>x.name=="Immer Buchmacher-Favorit");
+const bvbG = all.filter(isB), bvbPts = bvbG.reduce((s,g)=>s+g.pts,0), bvbWin = bvbG.reduce((s,g)=>s+g.win_b365,0);
+document.getElementById("verdict").textContent = `Am meisten hätten „${best.name}“ gebracht: ${eur(best.profit)} bei ${best.bets} Wetten (${dec(best.roi)} % Rendite). Knapp dahinter liegen „Immer Unentschieden“ mit ${eur(draw.profit)} und der einfache Modell-Tipp mit ${eur(mod.profit)}. Wer stets auf den Favoriten setzt, verliert dagegen ${eur(fav.profit).replace("−","")}, weil die Quoten zu niedrig sind. Vorsicht: ${ST.n} Spiele sind wenig. Die Remis-Strategie lebt von ${draw.wins} Unentschieden zu hohen Quoten und kann in der Rückrunde schnell kippen. Bei den Kicktipp-Punkten liegen alle vernünftigen Tippweisen eng beieinander. BVB-Spiele: ${bvbG.length} getippt, ${bvbPts} Punkte, ${eur(bvbWin)}.`;
+const L = v => 50 + 50*Math.min(v,0)/mx, Wd = v => 50*Math.abs(v)/mx;
+document.getElementById("srows").innerHTML = b.map((x,i)=>`<div class="srow${i==0?" top":""}"><div class="lbl">${esc(x.name)}<small>${x.bets} Wetten, ${x.wins} Treffer, Rendite ${dec(x.roi)} %</small></div><div class="track"><span class="zero" style="left:50%"></span><span class="b ${x.profit>=0?"p":"m"}" style="left:${L(x.profit)}%;width:${Wd(x.profit)}%"></span></div><div class="v ${cls(x.profit)}">${eur(x.profit)}</div></div>`).join("");
+const kmax = Math.max(...ST.kicktipp.map(x=>x.pts));
+document.getElementById("krows").innerHTML = ST.kicktipp.map((x,i)=>`<div class="srow${i==0?" top":""}"><div class="lbl">${esc(x.name)}<small>${dec(x.pts/ST.n)} Punkte je Spiel</small></div><div class="track"><span class="b ${i==0?"p":"m"}" style="left:0;width:${100*x.pts/kmax}%"></span></div><div class="v">${x.pts}</div></div>`).join("");
+}
+
+// Tabelle
+const rt = {}; D.ratings.forEach(r=>rt[r.team]=r);
+document.getElementById("table").innerHTML = `<thead><tr><th class="n">#</th><th>Verein</th><th class="n">Sp</th><th class="n">S-U-N</th><th class="n">Tore</th><th class="n">Diff</th><th class="n">Pkt</th><th>Form</th><th class="n">Angriff</th><th class="n">Abwehr</th><th class="n">kicker-Ø Elf</th></tr></thead><tbody>` +
+  table.map((o,i)=>`<tr${o.t=="Dortmund"?' class="bvbrow"':o.t=="M'gladbach"?' class="bmgrow"':''}><td class="n">${i+1}</td><td>${esc(nm(o.t))}</td><td class="n">${o.sp}</td><td class="n">${o.s}-${o.u}-${o.n}</td><td class="n">${o.tf}:${o.ta}</td><td class="n">${o.diff>0?"+":""}${o.diff}</td><td class="n"><b>${o.pkt}</b></td><td>${formHtml(o.t)}</td><td class="n">${rt[o.t].att>0?"+":""}${Math.round(rt[o.t].att*100)}</td><td class="n">${rt[o.t].dfn>0?"+":""}${Math.round(rt[o.t].dfn*100)}</td><td class="n">${(N.grades||{})[o.t]?dec(N.grades[o.t][1]):""}</td></tr>`).join("") + "</tbody>";
+document.getElementById("ha").textContent = "Heimteams schießen in dieser Saison rund " + Math.round((D.home_adv-1)*100) + " % mehr Tore";
+}
+</script>
+</body>
+</html>

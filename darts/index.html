@@ -175,7 +175,7 @@ footer a{color:#fff}
    <h1 id="dTitle">Tagesübersicht</h1>
    <p id="dSub">Darts-WM im Alexandra Palace, 11. Dezember bis 3. Januar. Alle Spiele des Tages mit Uhrzeit, Sender, Siegchance und Tipp; Uhrzeiten deutsche Zeit, die Startzeiten einzelner Spiele sind ungefähr.</p>
    <div class="kpis" id="kpis"></div>
-   <div class="upd"><button class="btn g" type="button" id="updBtn">Jetzt aktualisieren</button><button class="btn sec" type="button" id="instBtn" hidden>Als App installieren</button><div><b id="stand"></b><small>Holt die neuesten Ergebnisse mit Averages und Satzständen direkt von Wikipedia und rechnet Turnierbaum, Chancen, Form und Preisgeld neu.</small></div><p class="msg" id="updMsg" role="status"></p><p class="off">Offizielle Quelle: <a href="https://www.pdc.tv/tournament-hub/10873" target="_blank" rel="noopener">PDC-Turnier-Hub ↗</a> mit Live-Scores, Ergebnissen und Match-Statistiken (180er, Checkouts, Doppelquote).</p></div>
+   <div class="upd"><button class="btn g" type="button" id="updBtn">Jetzt aktualisieren</button><button class="btn sec" type="button" id="instBtn" hidden>Als App installieren</button><div><b id="stand"></b><small>Holt die neuesten Ergebnisse mit Averages und Satzständen direkt von Wikipedia und rechnet Turnierbaum, Chancen, Form und Preisgeld neu.</small></div><p class="msg" id="updMsg" role="status"></p><p class="off" id="apkRow" hidden>Android-App: <a href="darts-wm-2027.apk" download>APK herunterladen ↓</a> (einmal öffnen, „Installieren“ tippen; ggf. Installation aus dieser Quelle erlauben).</p><p class="off">Offizielle Quelle: <a href="https://www.pdc.tv/tournament-hub/10873" target="_blank" rel="noopener">PDC-Turnier-Hub ↗</a> mit Live-Scores, Ergebnissen und Match-Statistiken (180er, Checkouts, Doppelquote).</p></div>
   </div>
   <div class="boardfig"><svg id="dboard" role="img" aria-label="Dartscheibe mit drei Darts für die drei größten Titelfavoriten"></svg></div>
  </div>
@@ -692,6 +692,7 @@ setTimeout(quiet,300);
 let instEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;document.getElementById("instBtn").hidden=false});
 document.getElementById("instBtn").addEventListener("click",async()=>{if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;document.getElementById("instBtn").hidden=true});
 if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(/github\.io$/.test(location.hostname)&&/Android/.test(navigator.userAgent)&&!/DartsWMApp/.test(navigator.userAgent))document.getElementById("apkRow").hidden=false;
 renderFacts();renderAll();
 }
 </script>

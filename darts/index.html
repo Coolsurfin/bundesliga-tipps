@@ -46,6 +46,7 @@ nav a:hover,nav a:focus-visible{color:#fff;box-shadow:inset 0 -3px 0 var(--grn)}
 .kpi small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
 .upd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--pan);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
 .upd small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
+.upd .off{flex-basis:100%;margin:0;font-size:13px;line-height:1.35;color:var(--mut)}.upd .off a{color:var(--gold);font-weight:700}
 .upd .msg{flex-basis:100%;margin:0;min-height:0}.upd .msg:empty{display:none}
 .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;scroll-snap-type:x proximity}
 .days button{flex:none;scroll-snap-align:start;border:1px solid var(--rule);background:var(--pan);color:var(--ink);border-radius:6px;padding:6px 10px;min-height:44px;font:600 14px Barlow;cursor:pointer;line-height:1.15;text-align:center}
@@ -174,7 +175,7 @@ footer a{color:#fff}
    <h1 id="dTitle">Tagesübersicht</h1>
    <p id="dSub">Darts-WM im Alexandra Palace, 11. Dezember bis 3. Januar. Alle Spiele des Tages mit Uhrzeit, Sender, Siegchance und Tipp; Uhrzeiten deutsche Zeit, die Startzeiten einzelner Spiele sind ungefähr.</p>
    <div class="kpis" id="kpis"></div>
-   <div class="upd"><button class="btn g" type="button" id="updBtn">Jetzt aktualisieren</button><button class="btn sec" type="button" id="instBtn" hidden>Als App installieren</button><div><b id="stand"></b><small>Holt die neuesten Ergebnisse mit Averages und Satzständen direkt von Wikipedia und rechnet Turnierbaum, Chancen, Form und Preisgeld neu.</small></div><p class="msg" id="updMsg" role="status"></p></div>
+   <div class="upd"><button class="btn g" type="button" id="updBtn">Jetzt aktualisieren</button><button class="btn sec" type="button" id="instBtn" hidden>Als App installieren</button><div><b id="stand"></b><small>Holt die neuesten Ergebnisse mit Averages und Satzständen direkt von Wikipedia und rechnet Turnierbaum, Chancen, Form und Preisgeld neu.</small></div><p class="msg" id="updMsg" role="status"></p><p class="off">Offizielle Quelle: <a href="https://www.pdc.tv/tournament-hub/10873" target="_blank" rel="noopener">PDC-Turnier-Hub ↗</a> mit Live-Scores, Ergebnissen und Match-Statistiken (180er, Checkouts, Doppelquote).</p></div>
   </div>
   <div class="boardfig"><svg id="dboard" role="img" aria-label="Dartscheibe mit drei Darts für die drei größten Titelfavoriten"></svg></div>
  </div>
@@ -212,6 +213,7 @@ footer a{color:#fff}
 <section class="band" id="stats"><div class="wrap">
  <h2>Statistiken</h2>
  <p id="sLead"></p>
+ <p class="note">Die offiziellen Turnierstatistiken mit allen 180ern, High Finishes und Doppelquoten führt die PDC im <a href="https://www.pdc.tv/tournament-hub/10873" target="_blank" rel="noopener">Turnier-Hub auf pdc.tv</a>. Die App kann sie nicht automatisch abrufen; Einzelwerte lassen sich unten unter „Ergebnisse eintragen“ übernehmen.</p>
  <div class="stats" id="ranks"></div>
  <h3 style="margin-top:34px">Die Saison 2026: Majors und Final-Averages</h3>
  <div class="scroll"><table id="majT"></table></div>
@@ -274,7 +276,7 @@ footer a{color:#fff}
 </div></section>
 
 <footer class="band"><div class="wrap">
- <p><b>Quellen:</b> Auslosung, Spielplan, Ergebnisse und Averages des 11.12. von <a href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship">Wikipedia</a> (Stand 12.12.2026); Spielzeiten, TV-Sender und Sendezeiten von <a href="https://www.dartn.de/news/dart-wm-2027-spielplan-teilnehmer-preisgeld-tv-uebertragung/">dartn.de</a>, <a href="https://www.dartn.de/news/dart-wm-2027-tv-sendezeiten/">dartn.de (Sendezeiten)</a>, <a href="https://darts-wm.org/tv-uebertragung/">darts-wm.org</a> und <a href="https://dartcloudapp.de/en/tournaments/pdc-world-darts-championship-2027/spielplan">dartcloud</a>; Siegquoten von <a href="https://www.wettfreunde.net/darts-wm-wetten-quoten/">wettfreunde.net</a>; Majors 2026 von <a href="https://en.wikipedia.org/wiki/2026_in_PDC">Wikipedia</a>; Form und Stimmung aus <a href="https://www.dartn.de/news/dart-wm-2027-die-favoriten-winkt-eine-sensation/">dartn.de</a>, <a href="https://dartsnews.de/pdc/pdc-darts-wm-2027-ergebnisse-auslosung-spielplan-teilnehmerfeld-geschichte-format-und-prognosen">dartsnews.de</a> und <a href="https://www.skysports.com/darts/news/13615202/gerwyn-price-roars-to-grand-slam-of-darts-title-with-victory-over-gian-van-veen-to-end-four-year-major-drought">Sky Sports</a>; Durchschnittswerte der WM 2026 von <a href="https://dartsnews.com/pdc/the-numbers-dont-lie-luke-littler-gian-van-veen-and-the-2026-world-darts-championship-averages-that-defined-an-epic-edition-at-ally-pally">dartsnews.com</a>.</p>
+ <p><b>Quellen:</b> Offizielle Ergebnisse und Statistiken: <a href="https://www.pdc.tv/tournament-hub/10873">PDC-Turnier-Hub (pdc.tv)</a>; Auslosung, Spielplan, Ergebnisse und Averages des 11.12. von <a href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship">Wikipedia</a> (Stand 12.12.2026); Spielzeiten, TV-Sender und Sendezeiten von <a href="https://www.dartn.de/news/dart-wm-2027-spielplan-teilnehmer-preisgeld-tv-uebertragung/">dartn.de</a>, <a href="https://www.dartn.de/news/dart-wm-2027-tv-sendezeiten/">dartn.de (Sendezeiten)</a>, <a href="https://darts-wm.org/tv-uebertragung/">darts-wm.org</a> und <a href="https://dartcloudapp.de/en/tournaments/pdc-world-darts-championship-2027/spielplan">dartcloud</a>; Siegquoten von <a href="https://www.wettfreunde.net/darts-wm-wetten-quoten/">wettfreunde.net</a>; Majors 2026 von <a href="https://en.wikipedia.org/wiki/2026_in_PDC">Wikipedia</a>; Form und Stimmung aus <a href="https://www.dartn.de/news/dart-wm-2027-die-favoriten-winkt-eine-sensation/">dartn.de</a>, <a href="https://dartsnews.de/pdc/pdc-darts-wm-2027-ergebnisse-auslosung-spielplan-teilnehmerfeld-geschichte-format-und-prognosen">dartsnews.de</a> und <a href="https://www.skysports.com/darts/news/13615202/gerwyn-price-roars-to-grand-slam-of-darts-title-with-victory-over-gian-van-veen-to-end-four-year-major-drought">Sky Sports</a>; Durchschnittswerte der WM 2026 von <a href="https://dartsnews.com/pdc/the-numbers-dont-lie-luke-littler-gian-van-veen-and-the-2026-world-darts-championship-averages-that-defined-an-epic-edition-at-ally-pally">dartsnews.com</a>.</p>
  <p>Statistische Vorhersage ohne Gewähr, keine Wettempfehlung. Glücksspiel kann süchtig machen, Hilfe gibt es bei der BZgA unter 0800 1 37 27 00. Teilnahme ab 18 Jahren.</p>
 </div></footer>
 

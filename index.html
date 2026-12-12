@@ -127,6 +127,18 @@ footer a{color:#fff}
 @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.bmg{grid-column:auto}.srow{grid-template-columns:minmax(0,1fr) auto}.srow .track{grid-column:1/-1;grid-row:2}.method{grid-template-columns:1fr}}
 @media(max-width:760px){.hero .lead,.grid2{grid-template-columns:1fr}}
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.tile.bvb .score{font-size:50px}.tile.bmg .score{font-size:46px}.tile.bmg{padding-left:30px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.score{font-size:38px}table{font-size:13px}th,td{padding:6px 4px}nav b{width:100%}}
+.live{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700}
+.live:empty{display:none}
+.live .lv{background:var(--red);color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;letter-spacing:.04em}
+.live .lv.end{background:#111;color:#fff}
+.live .ls{font-family:"Barlow Condensed";font-size:24px;line-height:1}
+.live small{font-weight:500;opacity:.85}
+.tile.bvb .live{grid-column:1/-1;grid-row:2}
+@media(min-width:901px){.tile.bvb .board{grid-row:3/span 3}}
+.tile.bmg .live .lv.end{background:#fff;color:#000}
+.livesum{font-weight:600;color:var(--ink)!important}
+.livesum:empty{display:none}
+@media(prefers-reduced-motion:no-preference){.live .lv:not(.end){animation:blink 1.6s ease-in-out infinite}@keyframes blink{50%{opacity:.45}}}
 .cups{border-top:6px solid var(--bvb)}
 .cupcomp{margin-top:26px}
 .cupcomp>h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -151,6 +163,7 @@ tr.opp td{font-weight:700}
  <div class="lead">
   <div>
    <h1 id="title">13. Spieltag: die Tipps</h1>
+   <p class="livesum" id="liveSum"></p>
    <p id="sub">Stand: Donnerstag, 10. Dezember 2026, abends. Ausfälle, Sperren, drohende Gelbsperren, Transfergerüchte und Europapokal-Termine der Woche sind eingerechnet.</p>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -550,8 +563,9 @@ document.getElementById("tiles").innerHTML = order.map(g => {
   const note = N.notes[g.home] || "", note2 = N.notes[g.away] || "";
   const fh = N.adj[g.home]||{}, fa = N.adj[g.away]||{};
   const fx = (f) => f.att||f.def ? `Tore ${Math.round(((f.att||1)-1)*100)} %, Gegentore +${Math.round(((f.def||1)-1)*100)} %` : "keine Abschläge";
-  return `<article class="tile${isB(g)?" bvb":isG(g)?" bmg":""}">
+  return `<article class="tile${isB(g)?" bvb":isG(g)?" bmg":""}" data-k="${esc(g.home+"|"+g.away)}">
    <div class="when"><span>${isB(g)?'<span class="badge">BVB-Spiel</span> ':isG(g)?'<span class="badge g">Gladbach-Spiel</span> ':""}${esc(g.kick)}</span><span>Platz ${rank[g.home]} gegen ${rank[g.away]}</span></div>
+   <div class="live" aria-live="polite"></div>
    <div class="board"><div class="team">${esc(nm(g.home))}<br>${formHtml(g.home)}</div>
     <div class="score${changed?" chg":""}" title="Tipp">${g.tip[0]}:${g.tip[1]}</div>
     <div class="team r">${esc(nm(g.away))}<br>${formHtml(g.away)}</div></div>
@@ -613,6 +627,57 @@ document.getElementById("mdlist").innerHTML = D.matchdays.slice().reverse().map(
   ${m.games.map(g=>`<tr${isB(g)?' class="bvbrow"':isG(g)?' class="bmgrow"':''}><td>${esc(nm(g.home))} – ${esc(nm(g.away))}</td><td class="n">${res(g)}</td><td class="n">${g.tip[0]}:${g.tip[1]}</td><td class="n"><span class="pill p${g.pts}">${g.pts}</span></td><td class="n">${g.odds.map(dec).join(" · ")}</td><td class="n">${pickTxt[g.pick]} zu ${dec(g.odds["HDA".indexOf(g.pick)])}</td><td class="n ${cls(g.win_b365)}">${eur(g.win_b365)}</td></tr>`).join("")}
   </tbody></table></div></details>`;
 }).join("");
+
+// Live-Spielstände und Endergebnisse des laufenden Spieltags (OpenLigaDB)
+// In der App kommen die Daten über die TippApp-Brücke, im Browser per fetch. Im Claude-Artefakt ist das Netz gesperrt, dann bleibt alles wie es ist.
+if (typeof window !== "undefined") {
+const OL = {"Hamburger SV":"Hamburg","FC Schalke 04":"Schalke 04","Borussia Dortmund":"Dortmund","FC Augsburg":"Augsburg","VfB Stuttgart":"Stuttgart","1. FC Union Berlin":"Union Berlin","1. FC Köln":"FC Koln","RB Leipzig":"RB Leipzig","SC Paderborn 07":"Paderborn","SV 07 Elversberg":"Elversberg","SV Elversberg":"Elversberg","Borussia Mönchengladbach":"M'gladbach","Eintracht Frankfurt":"Ein Frankfurt","1. FSV Mainz 05":"Mainz","SC Freiburg":"Freiburg","TSG Hoffenheim":"Hoffenheim","TSG 1899 Hoffenheim":"Hoffenheim","FC Bayern München":"Bayern Munich","SV Werder Bremen":"Werder Bremen","Bayer 04 Leverkusen":"Leverkusen","Bayer Leverkusen":"Leverkusen"};
+const URL_ = `https://api.openligadb.de/getmatchdata/bl1/2026/${N.md}`;
+let cbN = 0;
+const getJSON = url => new Promise((ok, fail) => {
+  const A = window.TippApp;
+  if (A && A.get) {
+    const n = "__tl" + (++cbN);
+    window[n] = k => { delete window[n]; if (!k) return fail(); try { ok(JSON.parse(A.take(k))); } catch (e) { fail(e); } };
+    A.get(url, n);
+    setTimeout(() => { if (window[n]) { delete window[n]; fail(); } }, 15000);
+  } else fetch(url, {cache:"no-store"}).then(r => r.ok ? r.json() : Promise.reject()).then(ok, fail);
+});
+const kp = (x,y,i,j) => x==i&&y==j ? 4 : Math.sign(x-y)!=Math.sign(i-j) ? 0 : (x!=y && x-y==i-j) ? 3 : 2;
+let timer = null;
+const tick = async () => {
+  clearTimeout(timer);
+  let M;
+  try { M = await getJSON(URL_); } catch (e) { timer = setTimeout(tick, 5*60e3); return; }
+  if (!Array.isArray(M)) return;
+  const now = Date.now(); let live = 0, done = 0, pts = 0, soon = Infinity;
+  for (const m of M) {
+    const h = OL[m.team1?.teamName] || m.team1?.teamName, a = OL[m.team2?.teamName] || m.team2?.teamName;
+    const g = N.games.find(x => x.home==h && x.away==a); if (!g) continue;
+    const el = document.querySelector(`article[data-k="${CSS.escape(h+"|"+a)}"] .live`); if (!el) continue;
+    const ko = Date.parse(m.matchDateTimeUTC || m.matchDateTime);
+    const fin = !!m.matchIsFinished, started = fin || now >= ko;
+    if (!started) { if (ko - now < soon) soon = ko - now; el.innerHTML = ""; continue; }
+    const res = (m.matchResults||[]).find(r => r.resultTypeID==2) || (m.matchResults||[]).slice(-1)[0];
+    const goals = (m.goals||[]).slice().sort((x,y)=>(x.matchMinute||0)-(y.matchMinute||0));
+    const lg = goals[goals.length-1];
+    let s1 = 0, s2 = 0;
+    if (fin && res) { s1 = res.pointsTeam1; s2 = res.pointsTeam2; }
+    else if (lg) { s1 = lg.scoreTeam1; s2 = lg.scoreTeam2; }
+    else if (res) { s1 = res.pointsTeam1; s2 = res.pointsTeam2; }
+    const p = kp(g.tip[0], g.tip[1], s1, s2);
+    if (fin) { done++; pts += p; } else live++;
+    const last = lg && lg.goalGetterName ? ` · ${lg.goalGetterName}${lg.matchMinute?` ${lg.matchMinute}.`:""}` : "";
+    el.innerHTML = `<span class="lv${fin?" end":""}">${fin?"ENDSTAND":"LIVE"}</span><span class="ls">${s1}:${s2}</span><small>${fin?`Tipp ${g.tip[0]}:${g.tip[1]} · ${p} ${p==1?"Punkt":"Punkte"}`:`Tipp ${g.tip[0]}:${g.tip[1]} · stünde bei ${p} Punkten`}${esc(last)}</small>`;
+  }
+  const t = new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("liveSum").textContent = (done||live) ? `Spieltag live: ${done} von ${N.games.length} Spielen beendet${live?`, ${live} ${live==1?"läuft":"laufen"} gerade`:""}, bisher ${pts} Kicktipp-Punkte. Stand ${t} Uhr.` : "";
+  const wait = live ? 60e3 : soon < Infinity ? Math.max(60e3, Math.min(soon + 60e3, 30*60e3)) : null;
+  if (wait) timer = setTimeout(tick, wait);
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+tick();
+}
 
 // Pokale mit BVB-Beteiligung
 if (D.cups) {

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Darts-WM 2027 Tippvorhersage</title>
+<meta name="claude:search" content="Matchcenter zur Darts-Weltmeisterschaft 2027 im Alexandra Palace: Tagesübersicht mit Spielen, Uhrzeiten und TV-Sendern, kompletter Spielplan, Turnierbaum, Siegchancen und Tipps für jedes Spiel, Titelchancen, Form und Emotionen der Spieler, Statistik-Ranglisten mit Averages, 180ern und High Finishes sowie erspieltes Preisgeld. Ergebnisse lassen sich selbst eintragen. Gestaltet im Look einer Dartscheibe: schwarz mit Sisal-Creme, Rot und Grün, Ergebnisse als Darts-Scoreboard. Ein Knopf lädt die neuesten Ergebnisse; als App auf Android installierbar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Teko:wght@600&family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0e0d;--pan:#171a17;--pan2:#20241f;--ink:#f3e8cf;--mut:#b2a991;--rule:#2f342e;--red:#e1252f;--grn:#12a35a;--wire:#8e959b;--gold:#ffce00;--de:#2c2610}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;letter-spacing:.005em}
+.num,.score,.sc{font-family:Teko,"Barlow Condensed",sans-serif;font-weight:600;line-height:.9}
+h1{font-size:clamp(34px,5vw,54px);margin:0 0 8px;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,42px);margin:0 0 10px;text-wrap:balance}
+h3{font-size:21px;margin:0 0 8px}
+p{max-width:72ch;margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(30px,4vw,58px);padding-inline:max(5vw,16px);position:relative}
+.band::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(90deg,var(--red) 0 46px,var(--wire) 46px 48px,var(--grn) 48px 94px,var(--wire) 94px 96px)}
+.alt{background:var(--pan)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:#050505;border-bottom:3px solid var(--red);padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;gap:4px 20px;align-items:center;min-height:54px;overflow-x:auto;scrollbar-width:none}
+nav b{flex:none;font-family:Oswald;font-size:21px;margin-right:auto;display:flex;align-items:center;gap:10px;white-space:nowrap;padding-right:12px}
+nav a{text-decoration:none;padding:14px 0;font-weight:600;white-space:nowrap;flex:none;color:var(--ink)}
+nav a:hover,nav a:focus-visible{color:#fff;box-shadow:inset 0 -3px 0 var(--grn)}
+.hero{background:radial-gradient(ellipse at 85% 35%,#1d2a20 0,transparent 60%),var(--bg)}
+.hero::before{display:none}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:26px}
+.top p{color:var(--mut)}
+.boardfig{position:relative;max-width:560px;width:100%;justify-self:center}
+.boardfig svg{width:100%;height:100%;display:block;overflow:visible}
+.boardfig text{font-family:Teko,sans-serif;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.kpi{background:var(--pan);border-radius:6px;padding:10px 12px;border-left:4px solid var(--red)}
+.kpi:nth-child(2){border-left-color:var(--grn)}
+.kpi .num{font-size:clamp(38px,4.4vw,52px);white-space:nowrap;color:#fff}
+.kpi small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.upd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--pan);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.upd small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
+.upd .msg{flex-basis:100%;margin:0;min-height:0}.upd .msg:empty{display:none}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px;scroll-snap-type:x proximity}
+.days button{flex:none;scroll-snap-align:start;border:1px solid var(--rule);background:var(--pan);color:var(--ink);border-radius:6px;padding:6px 10px;min-height:44px;font:600 14px Barlow;cursor:pointer;line-height:1.15;text-align:center}
+.days button small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.days button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.days button[aria-pressed=true] small{color:#ffe1e1}
+.days button.today{box-shadow:inset 0 -3px 0 var(--grn)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sess{margin-bottom:24px}
+.shead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;border-bottom:2px solid var(--rule);padding-bottom:8px;margin-bottom:12px}
+.shead h3{margin:0}
+.tv{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--pan2);white-space:nowrap}
+.chip.s1{background:#0b3f7a;color:#fff}.chip.dz{background:#000;color:#f8ff13;box-shadow:inset 0 0 0 1px #444}.chip.pl{background:#3a2fa8;color:#fff}.chip.sk{background:#e9e9e9;color:#111}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:#0a0a0a;border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.tile .when{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 12px;background:var(--pan2)}
+.tile.de .when{background:var(--de);color:#f5e6a8}
+.sb{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:stretch}
+.sb>div{padding:7px 10px;border-top:1px solid #1d1d1d}
+.sb .mk{padding:0;background:var(--red)}
+.sb .mk.g{background:var(--grn)}
+.pn{font-weight:600;line-height:1.2;font-size:17px;display:flex;flex-direction:column;justify-content:center}
+.pn small{font-weight:400;color:var(--mut);font-size:13px}
+.pn.lost{color:var(--mut)}
+.sc{font-size:44px;min-width:2.2ch;text-align:center;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;padding-top:6px!important}
+.sc.w{color:var(--gold)}
+.sc.tip{color:#8f8670;background:#121212}
+.tile .body{padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid #1d1d1d}
+.bar{display:flex;height:22px;border-radius:3px;overflow:hidden;font-size:13px;font-weight:600}
+.bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#fff;padding-inline:4px}
+.b1{background:var(--red)}.b2{background:var(--grn)}
+.meta{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sets{display:flex;gap:4px;flex-wrap:wrap}
+.sets span{font:600 13px Barlow;background:var(--pan2);border-radius:3px;padding:1px 6px}
+.de-badge{display:inline-block;font-size:11px;font-weight:700;padding:0 5px;border-radius:3px;background:linear-gradient(#000 0 33%,#dd0000 33% 66%,#ffce00 66%);color:#fff;text-shadow:0 0 2px #000;vertical-align:1px;margin-left:5px;box-shadow:0 0 0 1px #555}
+.sd{display:inline-block;font:600 12px Barlow;background:var(--grn);color:#fff;border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
+details.why{font-size:14px;color:var(--mut)}
+details.why summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:28px}
+details.why p{margin:6px 0 0}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.empty{color:var(--mut);padding:10px 12px;margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+.seg button{border:1px solid var(--rule);background:var(--pan2);color:var(--ink);border-radius:6px;padding:8px 12px;min-height:44px;font:600 15px Barlow;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--grn);color:#fff;border-color:var(--grn)}
+.scroll{overflow-x:auto}
+.bracket{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;min-width:920px;align-items:stretch}
+.bracket.fin{grid-template-columns:repeat(3,minmax(240px,1fr));min-width:760px}
+.col{display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.col h4{margin:0 0 4px;font-size:14px;color:var(--mut)}
+.bm{background:#0a0a0a;border:1px solid var(--rule);border-radius:6px;font-size:14px;overflow:hidden;border-left:4px solid var(--red)}
+.col .bm:nth-of-type(even){border-left-color:var(--grn)}
+.bm .row{display:flex;justify-content:space-between;gap:8px;padding:5px 8px}
+.bm .row+.row{border-top:1px solid #222}
+.bm .row b{font-variant-numeric:tabular-nums}
+.bm .w{font-weight:700;color:var(--gold)}
+.bm .l{color:var(--mut);text-decoration:line-through}
+.bm .row.de{background:var(--de)}
+.bm .alts{font-size:12px;color:var(--mut);padding:0 8px 5px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.derow td{background:var(--de)}
+.pos{color:#4fd58e}.neg{color:#ff6b6b}
+label.tog{display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:600;margin:8px 0 16px;cursor:pointer;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--grn)}
+.trow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}
+.trow .lbl{font-weight:600;line-height:1.2}
+.trow .lbl small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.track{position:relative;height:22px;background:var(--pan2);border-radius:3px}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.track i.a{background:linear-gradient(90deg,var(--red),#ff5a3c)}
+.track i.g{background:transparent;border:2px solid var(--ink);border-left:0;border-radius:0 3px 3px 0}
+.trow .v{font-family:Teko;font-weight:600;font-size:28px;line-height:1;text-align:right;color:#fff}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mood{background:#0a0a0a;border:1px solid var(--rule);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px;border-top:5px solid var(--wire)}
+.mood.up{border-top-color:var(--grn)}.mood.down{border-top-color:var(--red)}
+.mood h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mood h3 .adj{font-family:Teko;font-size:28px;white-space:nowrap}
+.mood p{font-size:15px;margin:0}
+.mood .eff{font-size:14px;color:var(--mut);border-top:1px solid var(--rule);padding-top:6px;margin-top:auto}
+.lbl2{font-size:13px;font-weight:600;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.rank{background:#0a0a0a;border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.rank ol{margin:0;padding:0;list-style:none;counter-reset:r}
+.rank li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.rank li::before{content:counter(r);font-family:Teko;font-weight:600;font-size:22px;line-height:1;color:var(--red)}
+.rank li:nth-child(even)::before{color:var(--grn)}
+.rank li b{font-family:Teko;font-weight:600;font-size:24px;line-height:1;color:#fff}
+.rank li small{color:var(--mut)}
+.rank .empty{padding:6px 0}
+form.entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;background:var(--pan2);padding:16px;border-radius:8px}
+form.entry .full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+input,select,textarea{font:16px Barlow;padding:8px 10px;border:1px solid #3d433c;border-radius:6px;background:#0b0c0b;color:var(--ink);min-height:44px}
+textarea{min-height:90px;width:100%}
+.btn{border:0;background:var(--red);color:#fff;font:600 16px Barlow;padding:10px 18px;border-radius:6px;min-height:44px;cursor:pointer}
+.btn.g{background:var(--grn)}
+.btn.sec{background:var(--pan2);color:var(--ink);border:1px solid var(--rule)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{font-size:14px;color:#4fd58e;min-height:1.4em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.facts p{font-size:15px}
+.prize{display:grid;gap:4px}
+.prow{display:grid;grid-template-columns:9em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:15px}
+.prow .track i{background:var(--grn)}
+.prow:nth-child(even) .track i{background:var(--red)}
+.prow b{text-align:right;font-variant-numeric:tabular-nums}
+footer{background:#050505;color:#bdb5a0;font-size:14px}
+footer a{color:#fff}
+@media(max-width:900px){.moods,.stats,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:760px){.top{grid-template-columns:1fr}.boardfig{max-width:330px;order:-1}.tiles{grid-template-columns:1fr}}
+@media(max-width:560px){.moods,.stats,.facts{grid-template-columns:1fr}form.entry{grid-template-columns:1fr}.sc{font-size:38px}table{font-size:13px}th,td{padding:6px 4px}.trow{grid-template-columns:minmax(0,1fr) 4em}.trow .track{grid-column:1/-1;grid-row:2}.prow{grid-template-columns:7em minmax(0,1fr) 6em}.kpis{gap:6px}.kpi{padding:8px}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}.dart{transition:transform .6s ease}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#111" stroke="#f3e8cf" stroke-width="1.5"/><circle cx="13" cy="13" r="9" fill="none" stroke="#0b7a45" stroke-width="2.5" stroke-dasharray="3.5 3.5"/><circle cx="13" cy="13" r="5.5" fill="none" stroke="#fff" stroke-width="1"/><circle cx="13" cy="13" r="2.2" fill="#d4141f"/></svg>Darts-WM 2027</b><a href="#heute">Heute</a><a href="#baum">Turnierbaum</a><a href="#chancen">Titelchancen</a><a href="#form">Form &amp; Emotionen</a><a href="#stats">Statistiken</a><a href="#geld">Preisgeld</a><a href="#eintragen">Ergebnisse</a><a href="#wissen">Wissenswertes</a><a href="#methode">Methode</a></div></nav>
+
+<header class="hero band" id="heute"><div class="wrap">
+ <div class="top">
+  <div>
+   <h1 id="dTitle">Tagesübersicht</h1>
+   <p id="dSub">Darts-WM im Alexandra Palace, 11. Dezember bis 3. Januar. Alle Spiele des Tages mit Uhrzeit, Sender, Siegchance und Tipp; Uhrzeiten deutsche Zeit, die Startzeiten einzelner Spiele sind ungefähr.</p>
+   <div class="kpis" id="kpis"></div>
+   <div class="upd"><button class="btn g" type="button" id="updBtn">Jetzt aktualisieren</button><button class="btn sec" type="button" id="instBtn" hidden>Als App installieren</button><div><b id="stand"></b><small>Holt die neuesten Ergebnisse mit Averages und Satzständen direkt von Wikipedia und rechnet Turnierbaum, Chancen, Form und Preisgeld neu.</small></div><p class="msg" id="updMsg" role="status"></p></div>
+  </div>
+  <div class="boardfig"><svg id="dboard" role="img" aria-label="Dartscheibe mit drei Darts für die drei größten Titelfavoriten"></svg></div>
+ </div>
+ <div class="days" id="days" role="group" aria-label="Spieltag wählen"></div>
+ <div id="day"></div>
+ <p class="note">Tipp: das wahrscheinlichste Satzergebnis laut Modell, als Umriss-Ziffern; gespielte Ergebnisse stehen gefüllt, der Sieger in Gelb. Balken: Siegchance. Faire Quote = 1 ÷ Siegchance. Goldener Kopf: Spiele mit deutschen Spielern. Die Paarungen ab der 2. Runde ergeben sich aus dem Turnierbaum; welche Partie in welcher Session läuft, legt die PDC kurzfristig fest.</p>
+</div></header>
+
+<section class="band alt" id="baum"><div class="wrap">
+ <h2>Turnierbaum</h2>
+ <p>Acht Sektionen mit je 16 Spielern, die Sieger treffen sich ab dem Viertelfinale. Noch offene Plätze zeigen den wahrscheinlichsten Spieler mit seiner Chance, dort anzukommen.</p>
+ <div class="seg" id="secBtns" role="group" aria-label="Sektion wählen"></div>
+ <div class="scroll"><div id="bracket"></div></div>
+</div></section>
+
+<section class="band" id="chancen"><div class="wrap">
+ <h2 id="cTitle">Wer wird Weltmeister?</h2>
+ <p id="cLead"></p>
+ <label class="tog"><input type="checkbox" id="moodT" checked> Form, Trends und Emotionen einrechnen</label>
+ <div class="grid2">
+  <div><h3>Titelchance</h3><div id="trows"></div><p class="note">Roter Balken: Chance mit dem gewählten Modell. Schwarzer Rahmen: Chance mit der jeweils anderen Einstellung (mit oder ohne Form- und Emotionsfaktoren), so sieht man, wie viel die Stimmungslage ausmacht.</p></div>
+  <div><h3>Modell gegen Buchmacher</h3><div class="scroll"><table id="oddsT"></table></div><p class="note">Beste Siegquote je Spieler laut Quotenvergleich von wettfreunde.net (Stand 12.12.2026, 9:30 Uhr). Value: Modellchance × Quote über 1,1; die Quote ist also höher, als das Modell für fair hält.</p></div>
+ </div>
+ <h3 style="margin-top:30px">Rundenchancen der Top 32</h3>
+ <div class="scroll"><table id="roundT"></table></div>
+</div></section>
+
+<section class="band alt" id="form"><div class="wrap">
+ <h2>Form, Trends und Emotionen</h2>
+ <p>Was die Spieler gerade mitbringen: Ergebnisse der letzten Monate, gezeigte Emotionen auf und neben der Bühne und was das für die nächsten Spiele bedeutet. Jeder Faktor ist in Average-Punkten bewertet und fließt in alle Siegchancen ein, sofern oben eingeschaltet. Darunter steht, wie stark sich die Titelchance dadurch verschiebt.</p>
+ <div class="moods" id="moods"></div>
+ <p class="note">Bewertungsregel: Rückenwind durch einen jüngsten Titel bis +0,6 Punkte, Krise, Verletzung oder private Belastung bis −0,6. Nach jedem Ergebnis wertet die App den Spielverlauf automatisch aus: Comeback nach Satzrückstand +0,2, gewonnener Entscheidungssatz +0,1, verspielte Satzführung −0,2, Sieg ohne Satzverlust +0,05; das jüngste Spiel zählt voll, das davor halb, zusammen höchstens ±0,4. Die Spielstärke selbst passt sich zusätzlich an die im Turnier gespielten Averages an.</p>
+</div></section>
+
+<section class="band" id="stats"><div class="wrap">
+ <h2>Statistiken</h2>
+ <p id="sLead"></p>
+ <div class="stats" id="ranks"></div>
+ <h3 style="margin-top:34px">Die Saison 2026: Majors und Final-Averages</h3>
+ <div class="scroll"><table id="majT"></table></div>
+ <h3 style="margin-top:30px">Die letzten Weltmeister</h3>
+ <div class="scroll"><table id="histT"></table></div>
+</div></section>
+
+<section class="band alt" id="geld"><div class="wrap">
+ <h2>Erspieltes Preisgeld</h2>
+ <p>5 Millionen Pfund liegen im Topf. Wer eine Runde übersteht, hat das Preisgeld der nächsten Runde sicher. Erwartet: was ein Spieler laut Modell im Schnitt noch verdient.</p>
+ <div class="grid2">
+  <div><h3>Prämien je Runde</h3><div class="prize" id="prizeRows"></div><p class="note">Neun-Darter-Bonus laut dartn.de: 60.000 £ für den Spieler. Euro-Werte grob umgerechnet mit 1 £ = 1,15 €.</p></div>
+  <div><h3>Nach Nationen, sicher erspielt</h3><div id="natRows"></div></div>
+ </div>
+ <h3 style="margin-top:30px">Spieler: sicher und erwartet</h3>
+ <div class="scroll"><table id="moneyT"></table></div>
+</div></section>
+
+<section class="band" id="eintragen"><div class="wrap">
+ <h2>Ergebnisse eintragen</h2>
+ <p>Trag nach jedem Spiel das Ergebnis ein, gern mit Averages, 180ern und High Finishes. Danach rechnen Turnierbaum, Titelchancen, Statistiken und Preisgeld sofort neu. Die Einträge bleiben in diesem Browser gespeichert; über „Kopieren“ lassen sie sich sichern oder auf ein anderes Gerät übertragen.</p>
+ <div class="grid2">
+  <form class="entry" id="entry">
+   <label class="full">Spiel<select id="eMatch"></select></label>
+   <label><span id="eL1">Spieler 1</span><input id="eS1" type="number" min="0" max="7" inputmode="numeric" placeholder="Sätze"></label>
+   <label><span id="eL2">Spieler 2</span><input id="eS2" type="number" min="0" max="7" inputmode="numeric" placeholder="Sätze"></label>
+   <label>Average Spieler 1<input id="eA1" type="number" step="0.01" inputmode="decimal" placeholder="z. B. 98.45"></label>
+   <label>Average Spieler 2<input id="eA2" type="number" step="0.01" inputmode="decimal"></label>
+   <label>180er Spieler 1<input id="eT1" type="number" min="0" inputmode="numeric"></label>
+   <label>180er Spieler 2<input id="eT2" type="number" min="0" inputmode="numeric"></label>
+   <label>Finishes ab 100, Spieler 1<input id="eH1" placeholder="z. B. 170, 121"></label>
+   <label>Finishes ab 100, Spieler 2<input id="eH2" placeholder="kommagetrennt"></label>
+   <label class="full">Emotionen und Auffälligkeiten (optional)<input id="eN" placeholder="z. B. Spieler 1 nach Pfiffen sichtlich genervt"></label>
+   <div class="full btns"><button class="btn" type="submit">Speichern</button><span class="msg" id="eMsg" role="status"></span></div>
+  </form>
+  <div>
+   <h3>Deine Einträge</h3>
+   <div id="mine"></div>
+   <h3 style="margin-top:22px">Sichern und übertragen</h3>
+   <div class="btns"><button class="btn sec" type="button" id="cp">Einträge kopieren</button><button class="btn sec" type="button" id="imp">Einfügen und laden</button></div>
+   <textarea id="io" aria-label="Einträge als Text" placeholder="Hier kopierten Text einfügen, dann „Einfügen und laden“"></textarea>
+   <h3 style="margin-top:22px">Tippbilanz des Modells</h3>
+   <div id="ledger"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="wissen"><div class="wrap">
+ <h2>Wissenswertes</h2>
+ <div class="facts" id="facts"></div>
+</div></section>
+
+<section class="band" id="methode"><div class="wrap">
+ <h2>So entsteht die Vorhersage</h2>
+ <div class="facts">
+  <div><h3>Spielstärke</h3><p>Jeder Spieler bekommt eine Stärke in Average-Punkten. Für die Favoriten ist sie so gewählt, dass die Titelchancen ohne Formfaktoren zu den Siegquoten der Buchmacher passen (Littler etwa 43 %, Humphries 14 %, Price 10 %). Für alle anderen kommt sie aus Weltranglistenplatz, Qualifikationsweg und Saisonergebnissen 2026. Im Turnier zieht jedes gespielte Average die Stärke ein Stück mit: ein Viertel des Abstands, höchstens zwei Punkte.</p></div>
+  <div><h3>Vom Leg zum Match</h3><p>Aus dem Stärkeunterschied ergibt sich, wie oft ein Spieler sein eigenes Leg gewinnt (bei gleicher Stärke 61 %, der Anwurf ist ein Vorteil). Daraus wird jeder Satz exakt durchgerechnet, mit wechselndem Anwurf, bis zu drei gewonnenen Legs und der Tie-Break-Regel im Entscheidungssatz (zwei Legs Vorsprung, bei 5:5 ein Sudden-Death-Leg). Aus den Sätzen folgt das Match: Best of 5 bis zur 2. Runde, dann Best of 7, 9, 11 und im Finale Best of 13.</p></div>
+  <div><h3>Turnierbaum und Geld</h3><p>Für jeden Platz im Baum wird die Chance jedes möglichen Spielers berechnet, dort anzukommen, und mit allen möglichen Gegnern kombiniert. So entstehen Rundenchancen, Titelchance und das erwartete Preisgeld. Gespielte Ergebnisse stehen fest. Form- und Emotionsfaktoren sind Einschätzungen aus Presseberichten, keine Messwerte; man kann sie oben abschalten.</p></div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <p><b>Quellen:</b> Auslosung, Spielplan, Ergebnisse und Averages des 11.12. von <a href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship">Wikipedia</a> (Stand 12.12.2026); Spielzeiten, TV-Sender und Sendezeiten von <a href="https://www.dartn.de/news/dart-wm-2027-spielplan-teilnehmer-preisgeld-tv-uebertragung/">dartn.de</a>, <a href="https://www.dartn.de/news/dart-wm-2027-tv-sendezeiten/">dartn.de (Sendezeiten)</a>, <a href="https://darts-wm.org/tv-uebertragung/">darts-wm.org</a> und <a href="https://dartcloudapp.de/en/tournaments/pdc-world-darts-championship-2027/spielplan">dartcloud</a>; Siegquoten von <a href="https://www.wettfreunde.net/darts-wm-wetten-quoten/">wettfreunde.net</a>; Majors 2026 von <a href="https://en.wikipedia.org/wiki/2026_in_PDC">Wikipedia</a>; Form und Stimmung aus <a href="https://www.dartn.de/news/dart-wm-2027-die-favoriten-winkt-eine-sensation/">dartn.de</a>, <a href="https://dartsnews.de/pdc/pdc-darts-wm-2027-ergebnisse-auslosung-spielplan-teilnehmerfeld-geschichte-format-und-prognosen">dartsnews.de</a> und <a href="https://www.skysports.com/darts/news/13615202/gerwyn-price-roars-to-grand-slam-of-darts-title-with-victory-over-gian-van-veen-to-end-four-year-major-drought">Sky Sports</a>; Durchschnittswerte der WM 2026 von <a href="https://dartsnews.com/pdc/the-numbers-dont-lie-luke-littler-gian-van-veen-and-the-2026-world-darts-championship-averages-that-defined-an-epic-edition-at-ally-pally">dartsnews.com</a>.</p>
+ <p>Statistische Vorhersage ohne Gewähr, keine Wettempfehlung. Glücksspiel kann süchtig machen, Hilfe gibt es bei der BZgA unter 0800 1 37 27 00. Teilnahme ab 18 Jahren.</p>
+</div></footer>
+
+<script>
+{
+const D = {"secs":[[["Luke Littler",1,"ENG"],["Christian Kist",0,"NED"],["Maik Kuivenhoven",0,"NED"],["Adam Sevada",0,"USA"],["Joe Cullen",32,"ENG"],["Tommy Morris",0,"ENG"],["Scott Williams",0,"ENG"],["Jeffrey de Zwaan",0,"NED"],["Chris Dobey",16,"ENG"],["Cor Dekker",0,"NOR"],["Ian White",0,"ENG"],["Kam Weng Cheng",0,"MAC"],["Kevin Doets",17,"NED"],["Dawid Herberg",0,"POL"],["Connor Scutt",0,"ENG"],["Carl Wilson",0,"ENG"]],[["James Wade",8,"ENG"],["Beau Greaves",0,"ENG"],["Gabriel Clemens",0,"GER"],["Mal Cuming",0,"AUS"],["Cameron Menzies",25,"SCO"],["Jack Drayton",0,"ENG"],["Jeffrey de Graaf",0,"SWE"],["David Fidler",0,"CZE"],["Nathan Aspinall",9,"ENG"],["Jimmy van Schie",0,"NED"],["Callan Rydz",0,"ENG"],["Kaya Baysal",0,"TUR"],["Rob Cross",24,"ENG"],["Derek Coulson",0,"WAL"],["Ricardo Pietreczko",0,"GER"],["Daniel Klose",0,"GER"]],[["Luke Humphries",4,"ENG"],["Owen Bates",0,"ENG"],["Bradley Brooks",0,"ENG"],["Paul Krohne",0,"GER"],["William O'Connor",29,"IRL"],["Lihao Wen",0,"CHN"],["Ritchie Edhouse",0,"ENG"],["Darius Labanauskas",0,"LTU"],["Josh Rock",13,"NIR"],["Adam Gawlas",0,"CZE"],["James Hurrell",0,"ENG"],["Charlie Manby",0,"ENG"],["Jermaine Wattimena",20,"NED"],["Jesus Salate",0,"ARG"],["Ricky Evans",0,"ENG"],["Darryl Pilgrim",0,"ENG"]],[["Jonny Clayton",5,"WAL"],["Joe Hunt",0,"ENG"],["Cristo Reyes",0,"ESP"],["Archie Self",0,"ENG"],["Andrew Gilding",28,"ENG"],["Lok Yin Lee",0,"HKG"],["Kim Huybrechts",0,"BEL"],["Haruki Muramatsu",0,"JPN"],["Martin Schindler",12,"GER"],["Mario Vandenbogaerde",0,"BEL"],["Karel Sedlacek",0,"CZE"],["David Munyua",0,"KEN"],["Krzysztof Ratajski",21,"POL"],["Jim Long",0,"CAN"],["Sebastian Bialecki",0,"POL"],["Christian Perez",0,"PHI"]],[["Gian van Veen",2,"NED"],["Fred Krueger",0,"USA"],["Peter Wright",0,"SCO"],["Henry Coates",0,"ENG"],["Daryl Gurney",31,"NIR"],["Andras Borbely",0,"HUN"],["Mensur Suljovic",0,"AUT"],["Stef Kosters",0,"NED"],["Danny Noppert",15,"NED"],["Brayden Hall",0,"CAN"],["Justin Hood",0,"ENG"],["Daniel Larsson",0,"SWE"],["Gary Anderson",18,"SCO"],["Jurjen van der Velde",0,"NED"],["Michael Smith",0,"ENG"],["Brody Klinge",0,"AUS"]],[["Ross Smith",7,"ENG"],["Rusty-Jake Rodriguez",0,"AUT"],["Rob Owen",0,"WAL"],["David Cameron",0,"CAN"],["Niels Zonneveld",26,"NED"],["Gary Mawson",0,"USA"],["Madars Razma",0,"LVA"],["Paolo Nebrida",0,"PHL"],["Stephen Bunting",10,"ENG"],["Motomu Sakai",0,"JPN"],["Lukas Wenig",0,"GER"],["Vicky Pruim",0,"SWE"],["Dirk van Duijvenbode",23,"NED"],["Rudie van Staden",0,"RSA"],["Raymond van Barneveld",0,"NED"],["Gemma Hayter",0,"ENG"]],[["Gerwyn Price",3,"WAL"],["Raymond Smith",0,"AUS"],["Alan Soutar",0,"SCO"],["Alexander Merkx",0,"NED"],["Niko Springer",30,"GER"],["Tom Bissell",0,"ENG"],["Brendan Dolan",0,"IRL"],["Ryuta Arihara",0,"JPN"],["Ryan Searle",14,"ENG"],["Tom Sykes",0,"ENG"],["Mickey Mansell",0,"IRL"],["Cam Crabtree",0,"ENG"],["Luke Woodhouse",19,"ENG"],["Ben Robb",0,"NZL"],["Richard Veenstra",0,"NED"],["Man Lok Leung",0,"HKG"]],[["Michael van Gerwen",6,"NED"],["Jose Marques",0,"POR"],["Keane Barry",0,"IRL"],["Fallon Sherrock",0,"ENG"],["Ryan Joyce",27,"ENG"],["Leon Weber",0,"GER"],["Mike De Decker",0,"BEL"],["Nitin Kumar",0,"IND"],["Wessel Nijman",11,"NED"],["Jamai van den Herik",0,"NED"],["Max Hopp",0,"GER"],["Greg Ritchie",0,"SCO"],["Damon Heta",22,"AUS"],["Anton Ostlund",0,"SWE"],["Dave Chisnall",0,"ENG"],["Lisa Ashton",0,"ENG"]]],"sch":[{"no":1,"d":"2026-12-11","s":"A","r":1,"p":["Joe Cullen","Tommy Morris"],"res":[3,1,96.96,91.54,[[3,2],[3,0],[1,3],[3,0]]]},{"no":2,"d":"2026-12-11","s":"A","r":1,"p":["Max Hopp","Greg Ritchie"],"res":[3,2,97.73,93.94,[[1,3],[3,1],[1,3],[3,1],[3,0]]]},{"no":3,"d":"2026-12-11","s":"A","r":1,"p":["Luke Littler","Christian Kist"],"res":[3,0,102.1,91.75,[[3,0],[3,1],[3,2]]]},{"no":4,"d":"2026-12-11","s":"A","r":1,"p":["Jeffrey de Graaf","David Fidler"],"res":[3,0,94.98,86.31,[[3,1],[3,1],[3,2]]]},{"no":5,"d":"2026-12-12","s":"N","r":1,"p":["Scott Williams","Jeffrey de Zwaan"]},{"no":6,"d":"2026-12-12","s":"N","r":1,"p":["Cameron Menzies","Jack Drayton"]},{"no":7,"d":"2026-12-12","s":"N","r":1,"p":["Callan Rydz","Kaya Baysal"]},{"no":8,"d":"2026-12-12","s":"N","r":1,"p":["Wessel Nijman","Jamai van den Herik"]},{"no":9,"d":"2026-12-12","s":"A","r":1,"p":["Maik Kuivenhoven","Adam Sevada"]},{"no":10,"d":"2026-12-12","s":"A","r":1,"p":["Niels Zonneveld","Gary Mawson"]},{"no":11,"d":"2026-12-12","s":"A","r":1,"p":["James Wade","Beau Greaves"]},{"no":12,"d":"2026-12-12","s":"A","r":1,"p":["Gabriel Clemens","Mal Cuming"]},{"no":13,"d":"2026-12-13","s":"N","r":1,"p":["Ian White","Kam Weng Cheng"]},{"no":14,"d":"2026-12-13","s":"N","r":1,"p":["Connor Scutt","Carl Wilson"]},{"no":15,"d":"2026-12-13","s":"N","r":1,"p":["Andrew Gilding","Lok Yin Lee"]},{"no":16,"d":"2026-12-13","s":"N","r":1,"p":["Chris Dobey","Cor Dekker"]},{"no":17,"d":"2026-12-13","s":"A","r":1,"p":["Madars Razma","Paolo Nebrida"]},{"no":18,"d":"2026-12-13","s":"A","r":1,"p":["Lukas Wenig","Vicky Pruim"]},{"no":19,"d":"2026-12-13","s":"A","r":1,"p":["Gian van Veen","Fred Krueger"]},{"no":20,"d":"2026-12-13","s":"A","r":1,"p":["Gary Anderson","Jurjen van der Velde"]},{"no":21,"d":"2026-12-14","s":"A","r":1,"p":["Kim Huybrechts","Haruki Muramatsu"]},{"no":22,"d":"2026-12-14","s":"A","r":1,"p":["Rob Cross","Derek Coulson"]},{"no":23,"d":"2026-12-14","s":"A","r":1,"p":["Ross Smith","Rusty-Jake Rodriguez"]},{"no":24,"d":"2026-12-14","s":"A","r":1,"p":["Michael Smith","Brody Klinge"]},{"no":25,"d":"2026-12-15","s":"N","r":1,"p":["Justin Hood","Daniel Larsson"]},{"no":26,"d":"2026-12-15","s":"N","r":1,"p":["Daryl Gurney","Andras Borbely"]},{"no":27,"d":"2026-12-15","s":"N","r":1,"p":["Alan Soutar","Alexander Merkx"]},{"no":28,"d":"2026-12-15","s":"N","r":1,"p":["Ryan Searle","Tom Sykes"]},{"no":29,"d":"2026-12-15","s":"A","r":1,"p":["Cristo Reyes","Archie Self"]},{"no":30,"d":"2026-12-15","s":"A","r":1,"p":["James Hurrell","Charlie Manby"]},{"no":31,"d":"2026-12-15","s":"A","r":1,"p":["Jonny Clayton","Joe Hunt"]},{"no":32,"d":"2026-12-15","s":"A","r":1,"p":["Damon Heta","Anton Ostlund"]},{"no":33,"d":"2026-12-16","s":"N","r":1,"p":["Sebastian Bialecki","Christian Perez"]},{"no":34,"d":"2026-12-16","s":"N","r":1,"p":["Rob Owen","David Cameron"]},{"no":35,"d":"2026-12-16","s":"N","r":1,"p":["Kevin Doets","Dawid Herberg"]},{"no":36,"d":"2026-12-16","s":"N","r":1,"p":["Josh Rock","Adam Gawlas"]},{"no":37,"d":"2026-12-16","s":"A","r":1,"p":["Karel Sedlacek","David Munyua"]},{"no":38,"d":"2026-12-16","s":"A","r":1,"p":["Raymond van Barneveld","Gemma Hayter"]},{"no":39,"d":"2026-12-16","s":"A","r":1,"p":["Luke Humphries","Owen Bates"]},{"no":40,"d":"2026-12-16","s":"A","r":1,"p":["Niko Springer","Tom Bissell"]},{"no":41,"d":"2026-12-17","s":"N","r":1,"p":["Mensur Suljovic","Stef Kosters"]},{"no":42,"d":"2026-12-17","s":"N","r":1,"p":["Ritchie Edhouse","Darius Labanauskas"]},{"no":43,"d":"2026-12-17","s":"N","r":1,"p":["Dirk van Duijvenbode","Rudie van Staden"]},{"no":44,"d":"2026-12-17","s":"N","r":1,"p":["Stephen Bunting","Motomu Sakai"]},{"no":45,"d":"2026-12-17","s":"A","r":1,"p":["Bradley Brooks","Paul Krohne"]},{"no":46,"d":"2026-12-17","s":"A","r":1,"p":["Jermaine Wattimena","Jesus Salate"]},{"no":47,"d":"2026-12-17","s":"A","r":1,"p":["Gerwyn Price","Raymond Smith"]},{"no":48,"d":"2026-12-17","s":"A","r":1,"p":["Ricky Evans","Darryl Pilgrim"]},{"no":49,"d":"2026-12-18","s":"N","r":1,"p":["Brendan Dolan","Ryuta Arihara"]},{"no":50,"d":"2026-12-18","s":"N","r":1,"p":["Ryan Joyce","Leon Weber"]},{"no":51,"d":"2026-12-18","s":"N","r":1,"p":["Peter Wright","Henry Coates"]},{"no":52,"d":"2026-12-18","s":"N","r":1,"p":["Martin Schindler","Mario Vandenbogaerde"]},{"no":53,"d":"2026-12-18","s":"A","r":1,"p":["Mickey Mansell","Cam Crabtree"]},{"no":54,"d":"2026-12-18","s":"A","r":1,"p":["Keane Barry","Fallon Sherrock"]},{"no":55,"d":"2026-12-18","s":"A","r":1,"p":["Michael van Gerwen","Jose Marques"]},{"no":56,"d":"2026-12-18","s":"A","r":1,"p":["William O'Connor","Lihao Wen"]},{"no":57,"d":"2026-12-19","s":"N","r":1,"p":["Richard Veenstra","Man Lok Leung"]},{"no":58,"d":"2026-12-19","s":"N","r":1,"p":["Dave Chisnall","Lisa Ashton"]},{"no":59,"d":"2026-12-19","s":"N","r":1,"p":["Krzysztof Ratajski","Jim Long"]},{"no":60,"d":"2026-12-19","s":"N","r":1,"p":["Danny Noppert","Brayden Hall"]},{"no":61,"d":"2026-12-19","s":"A","r":1,"p":["Mike De Decker","Nitin Kumar"]},{"no":62,"d":"2026-12-19","s":"A","r":1,"p":["Ricardo Pietreczko","Daniel Klose"]},{"no":63,"d":"2026-12-19","s":"A","r":1,"p":["Nathan Aspinall","Jimmy van Schie"]},{"no":64,"d":"2026-12-19","s":"A","r":1,"p":["Luke Woodhouse","Ben Robb"]},{"no":65,"d":"2026-12-20","s":"N","r":2},{"no":66,"d":"2026-12-20","s":"N","r":2},{"no":67,"d":"2026-12-20","s":"N","r":2},{"no":68,"d":"2026-12-20","s":"N","r":2},{"no":69,"d":"2026-12-20","s":"A","r":2},{"no":70,"d":"2026-12-20","s":"A","r":2},{"no":71,"d":"2026-12-20","s":"A","r":2},{"no":72,"d":"2026-12-20","s":"A","r":2},{"no":73,"d":"2026-12-21","s":"N","r":2},{"no":74,"d":"2026-12-21","s":"N","r":2},{"no":75,"d":"2026-12-21","s":"N","r":2},{"no":76,"d":"2026-12-21","s":"N","r":2},{"no":77,"d":"2026-12-21","s":"A","r":2},{"no":78,"d":"2026-12-21","s":"A","r":2},{"no":79,"d":"2026-12-21","s":"A","r":2},{"no":80,"d":"2026-12-21","s":"A","r":2},{"no":81,"d":"2026-12-22","s":"N","r":2},{"no":82,"d":"2026-12-22","s":"N","r":2},{"no":83,"d":"2026-12-22","s":"N","r":2},{"no":84,"d":"2026-12-22","s":"N","r":2},{"no":85,"d":"2026-12-22","s":"A","r":2},{"no":86,"d":"2026-12-22","s":"A","r":2},{"no":87,"d":"2026-12-22","s":"A","r":2},{"no":88,"d":"2026-12-22","s":"A","r":2},{"no":89,"d":"2026-12-23","s":"N","r":2},{"no":90,"d":"2026-12-23","s":"N","r":2},{"no":91,"d":"2026-12-23","s":"N","r":2},{"no":92,"d":"2026-12-23","s":"N","r":2},{"no":93,"d":"2026-12-23","s":"A","r":2},{"no":94,"d":"2026-12-23","s":"A","r":2},{"no":95,"d":"2026-12-23","s":"A","r":2},{"no":96,"d":"2026-12-23","s":"A","r":2},{"no":97,"d":"2026-12-27","s":"N","r":3},{"no":98,"d":"2026-12-27","s":"N","r":3},{"no":99,"d":"2026-12-27","s":"N","r":3},{"no":100,"d":"2026-12-27","s":"A","r":3},{"no":101,"d":"2026-12-27","s":"A","r":3},{"no":102,"d":"2026-12-27","s":"A","r":3},{"no":103,"d":"2026-12-28","s":"N","r":3},{"no":104,"d":"2026-12-28","s":"N","r":3},{"no":105,"d":"2026-12-28","s":"N","r":3},{"no":106,"d":"2026-12-28","s":"A","r":3},{"no":107,"d":"2026-12-28","s":"A","r":3},{"no":108,"d":"2026-12-28","s":"A","r":3},{"no":109,"d":"2026-12-29","s":"N","r":3},{"no":110,"d":"2026-12-29","s":"N","r":3},{"no":111,"d":"2026-12-29","s":"N","r":3},{"no":112,"d":"2026-12-29","s":"A","r":3},{"no":113,"d":"2026-12-29","s":"A","r":4},{"no":114,"d":"2026-12-29","s":"A","r":4},{"no":115,"d":"2026-12-30","s":"N","r":4},{"no":116,"d":"2026-12-30","s":"N","r":4},{"no":117,"d":"2026-12-30","s":"N","r":4},{"no":118,"d":"2026-12-30","s":"A","r":4},{"no":119,"d":"2026-12-30","s":"A","r":4},{"no":120,"d":"2026-12-30","s":"A","r":4},{"no":121,"d":"2027-01-01","s":"N","r":5},{"no":122,"d":"2027-01-01","s":"N","r":5},{"no":123,"d":"2027-01-01","s":"A","r":5},{"no":124,"d":"2027-01-01","s":"A","r":5},{"no":125,"d":"2027-01-02","s":"A","r":6},{"no":126,"d":"2027-01-02","s":"A","r":6},{"no":127,"d":"2027-01-03","s":"A","r":7}],"stand":"12.12.2026, 08:27 Uhr"};
+const RAT = {"Luke Littler":100.9,"Luke Humphries":98.4,"Gerwyn Price":97.9,"Gian van Veen":97.2,"Michael van Gerwen":97.2,"Nathan Aspinall":95.8,"Wessel Nijman":96.0,"Jonny Clayton":95.5,"Ross Smith":95.7,"James Wade":94.9,"Chris Dobey":94.6,"Martin Schindler":94.8,"Rob Cross":94.4,"Luke Woodhouse":94.2,"Ryan Searle":94.2,"Josh Rock":94.5,"Stephen Bunting":94.3,"Kevin Doets":94.7,"Jermaine Wattimena":93.8,"Gary Anderson":93.6,"Danny Noppert":93.8,"Krzysztof Ratajski":93.2,"Damon Heta":93.6,"Dirk van Duijvenbode":93.2,"Cameron Menzies":92.8,"Niels Zonneveld":93.2,"Ryan Joyce":92.8,"Andrew Gilding":92.6,"William O'Connor":92.6,"Niko Springer":93.0,"Daryl Gurney":92.4,"Joe Cullen":93.0,"Michael Smith":93.0,"Gabriel Clemens":92.7,"Ricardo Pietreczko":92.4,"Dave Chisnall":92.6,"Mike De Decker":92.8,"Peter Wright":92.0,"Karel Sedlacek":92.4,"Justin Hood":92.6,"Jeffrey de Graaf":92.5,"Cristo Reyes":92.3,"Sebastian Bialecki":92.4,"Kim Huybrechts":91.8,"Beau Greaves":92.0,"Maik Kuivenhoven":91.8,"Charlie Manby":91.6,"Richard Veenstra":91.8,"Tom Bissell":91.4,"Mickey Mansell":91.4,"Brendan Dolan":91.6,"Tom Sykes":91.2,"Mensur Suljovic":91.0,"Tommy Morris":91.0,"Rob Owen":91.2,"Max Hopp":91.6,"Keane Barry":92.0,"Bradley Brooks":91.8,"Callan Rydz":92.0,"James Hurrell":91.0,"Connor Scutt":91.4,"Joe Hunt":91.5,"Madars Razma":91.6,"Alan Soutar":91.4,"Darius Labanauskas":91.0,"Scott Williams":91.8,"Ritchie Edhouse":91.4,"Christian Kist":91.0,"Mario Vandenbogaerde":91.2,"Darryl Pilgrim":91.0,"Jimmy van Schie":91.6,"Ian White":90.8,"Raymond van Barneveld":90.6,"Lukas Wenig":91.4,"Jim Long":91.0,"Adam Gawlas":91.4,"Alexander Merkx":91.0,"Owen Bates":91.4,"Jurjen van der Velde":91.2,"Henry Coates":91.2,"Fallon Sherrock":88.5,"Lisa Ashton":87.5,"Gemma Hayter":86.5,"Vicky Pruim":86.0,"Ricky Evans":90.5,"Raymond Smith":90.0,"Dawid Herberg":89.5,"Jamai van den Herik":90.6,"Stef Kosters":90.2,"Jeffrey de Zwaan":90.6,"Cor Dekker":90.2,"Lihao Wen":88.5,"Paolo Nebrida":89.0,"Kam Weng Cheng":88.5,"Paul Krohne":89.5,"Daniel Klose":89.5,"Leon Weber":90.0,"Jack Drayton":89.8,"Archie Self":89.8,"Cam Crabtree":89.8,"Carl Wilson":89.0,"Derek Coulson":88.5,"Nitin Kumar":86.5,"David Munyua":86.0};
+const DEF = 88.8, K = 0.065, H = 0.45;
+const NS = {1:3,2:3,3:4,4:4,5:5,6:6,7:7};
+const RN = {1:"1. Runde",2:"2. Runde",3:"3. Runde",4:"Achtelfinale",5:"Viertelfinale",6:"Halbfinale",7:"Finale"};
+const PRIZE = {1:15000,2:25000,3:35000,4:60000,5:100000,6:200000,7:400000,8:1000000};
+const ODDS = {"Luke Littler":[2.2,"bwin"],"Luke Humphries":[7,"bwin"],"Gerwyn Price":[8.5,"Winamax"],"Gian van Veen":[17,"bwin"],"Michael van Gerwen":[15,"Winamax"],"Nathan Aspinall":[36,"DAZN Bet"],"Wessel Nijman":[35,"Betano"],"Jonny Clayton":[41,"bwin"],"Ross Smith":[37,"Interwetten"],"James Wade":[55,"Interwetten"],"Chris Dobey":[85,"Interwetten"],"Martin Schindler":[85,"Interwetten"],"Rob Cross":[100,"Betano"],"Luke Woodhouse":[101,"bet365"],"Ryan Searle":[101,"bet365"],"Josh Rock":[130,"Interwetten"],"Stephen Bunting":[125,"Winamax"],"Michael Smith":[251,"bet365"],"Niko Springer":[251,"bet365"],"Gabriel Clemens":[301,"bet365"],"Ricardo Pietreczko":[501,"bet365"]};
+const MOOD = [
+ {n:"Luke Littler",adj:-0.2,t:"flat",form:"2026 Weltmeister, dazu World Masters, UK Open, World Matchplay (111,53 Average im Finale) und Premier League. Seit dem Sommer aber Durststrecke: Viertelfinal-Aus bei World Series Finals und EM, beim Grand Slam früh gegen Wattimena raus.",emo:"Gab nach dem Auftakt zu, im ersten Satz in der neuen Great Hall nervös gewesen zu sein. Danach 102,10 Average und 64 % auf die Doppel; Glen Durrant sprach von einem „fast perfekten“ Erstrundenspiel.",fx:"Die Nervosität legte sich schnell. Leichter Abzug für den holprigen Herbst, im Turnier aber Aufwärtstrend."},
+ {n:"Gerwyn Price",adj:0.3,t:"up",form:"Grand-Slam-Sieger im November (16:11 gegen van Veen), erster Major-Titel seit 2022, davor drei verlorene Major-Finals 2026 (World Matchplay, Grand Prix, World Series Finals). Jetzt Nummer 3 der Welt.",emo:"„Nervöser als je zuvor“ im Grand-Slam-Finale, danach sichtbar erleichtert; Sky-Kommentator Dan Dawson nannte es ein „enormes Zeichen“, ihn lächeln zu sehen, als der Druck abfiel. Bei der letzten WM ließ er sich vom Publikum aus dem Konzept bringen und flog in Runde 2 raus.",fx:"Selbstvertrauen „bei 110 Prozent“ (dartsnews.de). Plus für die Erleichterung, kleiner Abzug fürs Risiko, dass ihn die Pfiffe wieder treffen."},
+ {n:"Luke Humphries",adj:-0.4,t:"down",form:"Gewann im Oktober den World Grand Prix (6:4 gegen Price), verlor das World-Masters-Finale 5:6 gegen Littler und das Premier-League-Finale 10:11. Auf Platz 4 der Weltrangliste abgerutscht.",emo:"Nach dem Grand Prix machten ihm laut dartsnews.de Rückenprobleme zu schaffen, zuletzt ließ er auffällig viele Chancen liegen.",fx:"Körperliche Probleme kosten vor allem in den langen Matches ab dem Achtelfinale Kraft."},
+ {n:"Gian van Veen",adj:-0.1,t:"flat",form:"Nummer 2 der Welt, WM-Finalist 2026 (1:7 gegen Littler), Grand-Slam-Finalist im November. 2026 aber ohne Major-Titel.",emo:"Nach dem Grand-Slam-Finale „sehr enttäuscht“: Er habe seine Chancen nicht genutzt, 16:11 sei „schmeichelhaft“ für Price. Zeigte sich als fairer Verlierer.",fx:"Stark, aber in großen Finals bisher ohne die letzten Prozente. Kaum Abzug."},
+ {n:"Michael van Gerwen",adj:0.0,t:"up",form:"Gewann Bahrain und Nordic Masters, zuletzt zwei Major-Halbfinals. Nummer 6, muss mindestens ins Halbfinale, um in den Top Ten zu bleiben.",emo:"Laut dartsnews.de fehlte ihm in den Schlussphasen „etwas die Kraft“. Der Druck, Ranglistenpunkte zu verteidigen, ist groß.",fx:"Formkurve steigt, aber nachlassende Kraft in langen Matches gleicht das aus."},
+ {n:"Martin Schindler",adj:0.4,t:"up",form:"Erster deutscher Major-Sieger: Players Championship Finals 11:8 gegen Doets, davor EM-Finale (8:11 gegen Ross Smith) mit einem 10:1 gegen Clayton im Viertelfinale. Davor acht eher enttäuschende Monate.",emo:"Spielt mit neuer Lockerheit und fordert öffentlich mehr Europäer in der Premier League. Seine WM-Bilanz ist bislang aber „mau“ (dartn.de).",fx:"Klarer Rückenwind. Die schwache WM-Historie dämpft den Bonus etwas."},
+ {n:"Nathan Aspinall",adj:-0.4,t:"down",form:"Spielt laut dartsnews.de die beste Form seiner Karriere, Nummer 9 der Welt.",emo:"Reist nach dem Tod seines Großvaters „unter emotional schwierigen Umständen“ nach London und sprach selbst offen über private Themen.",fx:"Trauer kann ablenken oder zusätzlich motivieren; das Modell rechnet mit einem leichten Minus."},
+ {n:"Ross Smith",adj:0.3,t:"up",form:"Gewann im Herbst World Series Finals (11:5 gegen Price) und EM, Nummer 7 der Welt, mit 37 Jahren so gut wie nie.",emo:"Ruhig und abgeklärt; nach zwei Titeln in kurzer Zeit mit spürbarem Selbstvertrauen.",fx:"Formplus für die zwei Titel."},
+ {n:"Kevin Doets",adj:0.3,t:"up",form:"Erste Ranglistentitel 2026, Finale der Players Championship Finals, schlug van Gerwen bei zwei Majors.",emo:"Littler selbst nennt ihn einen Geheimfavoriten, das gibt zusätzlichen Auftrieb.",fx:"Formplus. Möglicher Achtelfinal-Gegner von Littler."},
+ {n:"Wessel Nijman",adj:-0.2,t:"flat",form:"Acht Ranglistentitel 2026, fünfthöchstes Saison-Average, aber noch nie in einem Major-Viertelfinale.",emo:"Ihm „klebt trotz oft hoher Averages häufig das Matchpech am Fuß“ (dartn.de): Auf der großen Bühne fehlt bisher die Ruhe in engen Momenten.",fx:"Kleiner Abzug für die Nerven in entscheidenden Legs."},
+ {n:"Jermaine Wattimena",adj:0.2,t:"up",form:"Warf Littler beim Grand Slam raus. Laut dartn.de der wohl stärkste mögliche Gegner von Humphries bis zum Viertelfinale.",emo:"Der Sieg über den Weltmeister gibt Selbstvertrauen gegen die ganz Großen.",fx:"Leichtes Plus."},
+ {n:"Peter Wright",adj:0.0,t:"flat",form:"Nur noch unter den Ungesetzten (Weltrangliste 33 bis 40).",emo:"Trotzig: Er werde „allen Kommentatoren, die meinen, ich sollte aufhören, das Gegenteil beweisen“.",fx:"Trotz kann beflügeln, kann aber auch verkrampfen. Neutral bewertet."},
+ {n:"Beau Greaves",adj:0.0,t:"flat",form:"Erste Frau mit einem PDC-Ranglistentitel, über die Pro Tour qualifiziert, höchste Averages der Women's Series (bis 107,36).",emo:"Trifft zum Auftakt auf James Wade und spielt mit dem Druck der Aufmerksamkeit, die auf ihr liegt.",fx:"Ohne Zu- oder Abschlag; ihre Stärke ist schon in der Bewertung."}
+];
+const LIVE = {"Max Hopp":"155er Finish, Comeback von 1:2"};
+const MAJ = [["Jan","World Championship","Luke Littler","7:1","Gian van Veen","106,02","99,94"],["Feb","World Masters","Luke Littler","6:5","Luke Humphries","104,72","105,51"],["Mär","UK Open","Luke Littler","11:7","James Wade","99,58","89,49"],["Mai","Premier League","Luke Littler","11:10","Luke Humphries","111,67","105,60"],["Jul","World Matchplay","Luke Littler","18:9","Gerwyn Price","111,53","104,97"],["Sep","World Series Finals","Ross Smith","11:5","Gerwyn Price","103,89","97,28"],["Okt","World Grand Prix","Luke Humphries","6:4","Gerwyn Price","93,16","95,37"],["Okt","European Championship","Ross Smith","11:8","Martin Schindler","92,92","91,49"],["Nov","Grand Slam","Gerwyn Price","16:11","Gian van Veen","97,34","94,76"],["Nov","Players Championship Finals","Martin Schindler","11:8","Kevin Doets","100,11","96,71"]];
+const HIST = [["2026","Luke Littler","7:1","Gian van Veen"],["2025","Luke Littler","7:3","Michael van Gerwen"],["2024","Luke Humphries","7:4","Luke Littler"]];
+// Sport1-Sendefenster (deutsche Zeit) laut dartn.de
+const S1 = {"2026-12-11A":"19:00–0:00","2026-12-12N":"13:00–17:30","2026-12-12A":"19:45–0:00","2026-12-13N":"14:00–18:30","2026-12-13A":"19:30–0:00","2026-12-14A":"20:00–0:00","2026-12-15N":"13:00–18:45","2026-12-15A":"19:30–0:00","2026-12-16N":"13:00–19:30","2026-12-16A":"19:30–0:00","2026-12-17N":"13:00–18:45","2026-12-17A":"19:30–0:00","2026-12-18N":"13:00–19:30","2026-12-18A":"19:30–0:00","2026-12-19N":"13:00–17:30","2026-12-19A":"19:45–0:00"};
+const SLOT = {N:["13:45","14:30","15:30","16:30"],A:["20:15","21:00","22:00","23:00"]};
+const NATN = {ENG:"England",NED:"Niederlande",GER:"Deutschland",WAL:"Wales",SCO:"Schottland",NIR:"Nordirland",IRL:"Irland",BEL:"Belgien",AUT:"Österreich",POL:"Polen",AUS:"Australien",ESP:"Spanien",JPN:"Japan",USA:"USA",CAN:"Kanada",LAT:"Lettland",LTU:"Litauen",CZE:"Tschechien",SWE:"Schweden",HKG:"Hongkong",PHI:"Philippinen",PHL:"Philippinen",CHN:"China",NZL:"Neuseeland",RSA:"Südafrika",POR:"Portugal",HUN:"Ungarn",TUR:"Türkei",IND:"Indien",MAC:"Macau",KEN:"Kenia",ARG:"Argentinien",DEN:"Dänemark",FIN:"Finnland",GIB:"Gibraltar",SUI:"Schweiz",ITA:"Italien",FRA:"Frankreich"};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => v>=0.995?">99 %":v<0.005&&v>0?"<1 %":Math.round(v*100)+" %";
+const pct1 = v => (v*100).toLocaleString("de-DE",{maximumFractionDigits:v<0.1?1:0})+" %";
+const dec = (v,d=2) => v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const gbp = v => Math.round(v).toLocaleString("de-DE")+" £";
+const eur = v => "ca. "+Math.round(v*1.15/1000).toLocaleString("de-DE")+" Tsd. €";
+
+// Spieler
+const P = {};
+D.secs.forEach((s,si)=>s.forEach((p,k)=>{P[p[0]]={n:p[0],seed:p[1],nat:p[2],sec:si,k}}));
+const short = n => n;
+const isDE = n => P[n]&&P[n].nat==="GER";
+const tag = n => (P[n]&&P[n].seed?`<span class="sd">${P[n].seed}</span>`:"")+esc(n)+(isDE(n)?'<span class="de-badge" title="Deutschland">DE</span>':"");
+
+// Ergebnisse: eingebaut + eigene
+// Zusatzdaten aus Spielberichten (Finishes, 180er), die die Wikipedia-Tabelle nicht enthält
+const EXTRA = {"1-7-5":{h1:[155]}};
+let BUILT = {};
+function buildBuilt(){BUILT={};
+ D.sch.filter(m=>m.res&&m.p&&P[m.p[0]]&&P[m.p[1]]).sort((x,y)=>x.r-y.r).forEach(m=>{const id=slotOf(m.p[0],m.r);let [a]=m.p;let [s1,s2,a1,a2,sets]=m.res;
+  const swap=m.r===1?D.secs[P[a].sec][2*(P[a].k>>1)][0]!==a:kids(id)[0]!==slotOf(a,m.r-1);
+  if(swap){[s1,s2]=[s2,s1];[a1,a2]=[a2,a1];sets=(sets||[]).map(x=>[x[1],x[0]])}
+  BUILT[id]={s1,s2,a1,a2,t1:null,t2:null,h1:[],h2:[],sets:sets||[],src:"Wikipedia"}});
+ for(const id in EXTRA)if(BUILT[id])Object.assign(BUILT[id],EXTRA[id]);}
+buildBuilt();
+const LS="dartwm27-results";
+let MINE={};
+try{MINE=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){MINE={}}
+const saveMine=()=>{try{localStorage.setItem(LS,JSON.stringify(MINE))}catch(e){}};
+const RES = () => Object.assign({},BUILT,MINE);
+
+// Baum-Struktur
+function kids(id){const [r,a,b]=id.split("-").map(Number);
+ if(r<=1)return null;
+ if(r<=4)return [`${r-1}-${a}-${2*b}`,`${r-1}-${a}-${2*b+1}`];
+ if(r===5)return [`4-${2*a}-0`,`4-${2*a+1}-0`];
+ if(r===6)return [`5-${2*a}`,`5-${2*a+1}`];
+ return ["6-0","6-1"];}
+const idsOf = r => r<=4?[...Array(8)].flatMap((_,s)=>[...Array(8>>(r-1))].map((_,m)=>`${r}-${s}-${m}`)):r===5?[0,1,2,3].map(i=>"5-"+i):r===6?["6-0","6-1"]:["7-0"];
+let R={};
+function pair(id){const [r,s,m]=id.split("-").map(Number);
+ if(r===1)return [D.secs[s][2*m][0],D.secs[s][2*m+1][0]];
+ const [x,y]=kids(id);return [winner(x),winner(y)];}
+function winner(id){const res=R[id];if(!res)return null;const p=pair(id);if(!p[0]||!p[1])return null;return res.s1>res.s2?p[0]:p[1];}
+
+// Stärke
+let useMood=true;
+const MA={};MOOD.forEach(m=>MA[m.n]=m.adj);
+function played(n){const out=[];for(const id in R){const p=pair(id);if(!p[0]||!p[1])continue;const r=R[id];if(p[0]===n&&r.a1)out.push(r.a1);if(p[1]===n&&r.a2)out.push(r.a2)}return out}
+let FORM={};
+function base(n){return RAT[n]??DEF}
+function rating(n,mood=useMood,form=true){let r=base(n);if(form&&FORM[n]!=null)r+=FORM[n];if(mood&&MA[n])r+=MA[n];if(mood&&AUTO[n])r+=AUTO[n].adj;return r}
+// Aus dem Spielverlauf abgeleitete Nervenstärke und Momentum (automatisch nach jedem Ergebnis)
+let AUTO={};
+function calcAuto(){AUTO={};const add=(n,adj,txt,rd)=>{const o=AUTO[n]=AUTO[n]||{adj:0,notes:[],items:[]};o.items.push({adj,txt,rd})};
+ for(const id in R){const [a,b]=pair(id);if(!a||!b)continue;const r=R[id],rd=+id.split("-")[0],N=NS[rd],w1=r.s1>r.s2;
+  let i=0,j=0,maxA=0,maxB=0;(r.sets||[]).forEach(x=>{if(x[0]>x[1])i++;else j++;if(i+j<r.s1+r.s2){maxA=Math.max(maxA,i-j);maxB=Math.max(maxB,j-i)}});
+  const W=w1?a:b,L=w1?b:a,wDef=w1?maxB:maxA,lLead=w1?maxB:maxA;
+  const dec=r.s1+r.s2===2*N-1;const last=(r.sets||[])[r.sets?r.sets.length-1:0];const tb=dec&&last&&last[0]+last[1]>5;
+  if(r.sets&&r.sets.length&&wDef>=1)add(W,0.2,`Comeback nach Satzrückstand in der ${RN[rd]}`,rd);
+  else if(dec)add(W,0.1,`Entscheidungssatz${tb?" im Tie-Break":""} gewonnen (${RN[rd]})`,rd);
+  if(r.sets&&r.sets.length&&lLead>=1)add(L,-0.2,`Satzführung verspielt (${RN[rd]})`,rd);
+  if(Math.min(r.s1,r.s2)===0)add(W,0.05,`Ohne Satzverlust weiter (${RN[rd]})`,rd);
+  [[a,r.a1],[b,r.a2]].forEach(([n,av])=>{if(!av)return;const d=av-base(n);if(d>=3)add(n,0,`Average ${dec2(av)}, ${dec2(d)} Punkte über seiner Normalform (${RN[rd]})`,rd);else if(d<=-4)add(n,0,`Average ${dec2(av)}, deutlich unter seiner Normalform (${RN[rd]})`,rd)});
+  if(rd>1||true){}}
+ for(const n in AUTO){const o=AUTO[n];const maxR=Math.max(...o.items.map(x=>x.rd));const cur=o.items.filter(x=>x.rd>=maxR-1);
+  o.adj=Math.max(-0.4,Math.min(0.4,cur.reduce((s,x)=>s+(x.rd===maxR?1:0.5)*x.adj,0)));o.notes=o.items.map(x=>x.txt)}}
+const dec2=v=>v.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
+function calcForm(){FORM={};for(const n in P){const a=played(n);if(a.length){const m=a.reduce((x,y)=>x+y,0)/a.length;FORM[n]=Math.max(-2,Math.min(2,0.25*(m-base(n))))}}}
+
+// Matchmodell
+const lg=x=>1/(1+Math.exp(-x));
+const hold=(a,b)=>lg(H+K*(a-b));
+function setP(a,b,aStarts,decider){const hA=hold(a,b),hB=hold(b,a),memo={};
+ const f=(i,j)=>{const key=i*16+j;if(memo[key]!=null)return memo[key];
+  if(!decider){if(i===3)return 1;if(j===3)return 0}
+  else{if(i>=3&&i-j>=2)return 1;if(j>=3&&j-i>=2)return 0;if(i===5&&j===5)return memo[key]=0.5*(hA+1-hB)}
+  const aT=((i+j)%2===0)===aStarts,p=aT?hA:1-hB;return memo[key]=p*f(i+1,j)+(1-p)*f(i,j+1)};
+ return f(0,0);}
+const MC={};
+function md(a,b,N){const key=a.toFixed(2)+"|"+b.toFixed(2)+"|"+N;if(MC[key])return MC[key];
+ const sc={};
+ for(const aF of [true,false]){const go=(i,j,pr)=>{if(i===N||j===N){sc[i+":"+j]=(sc[i+":"+j]||0)+pr/2;return}
+  const p=setP(a,b,((i+j)%2===0)===aF,i===N-1&&j===N-1);go(i+1,j,pr*p);go(i,j+1,pr*(1-p))};go(0,0,1)}
+ let p=0,best=null,bv=-1;for(const k in sc){const [i,j]=k.split(":").map(Number);if(i>j)p+=sc[k];if(sc[k]>bv){bv=sc[k];best=k}}
+ return MC[key]={p,sc,best};}
+const pm=(x,y,N,mood=useMood)=>md(rating(x,mood),rating(y,mood),N);
+
+// Baum-Wahrscheinlichkeiten
+let DIST={};
+function dist(id,mood){const key=id;const store=mood===useMood?DIST:DIST2;if(store[key])return store[key];
+ const r=+id.split("-")[0],N=NS[r];let L,Rr;
+ if(r===1){const p=pair(id);L={[p[0]]:1};Rr={[p[1]]:1}}else{const [x,y]=kids(id);L=dist(x,mood);Rr=dist(y,mood)}
+ const w=winner(id);if(w)return store[key]={[w]:1};
+ const out={};for(const a in L)for(const b in Rr){const pr=L[a]*Rr[b];if(pr<1e-7)continue;const q=pm(a,b,N,mood).p;out[a]=(out[a]||0)+pr*q;out[b]=(out[b]||0)+pr*(1-q)}
+ return store[key]=out;}
+let DIST2={};
+function slotOf(n,r){const p=P[n];if(r<=4)return `${r}-${p.sec}-${p.k>>r}`;if(r===5)return "5-"+(p.sec>>1);if(r===6)return "6-"+(p.sec>>2);return "7-0"}
+function reach(n,mood){const out=[];for(let r=1;r<=7;r++){out.push((dist(slotOf(n,r),mood)[n])||0)}return out}// P(win round r)
+
+// Status je Spieler
+function status(n){let r=1;while(r<=7){const id=slotOf(n,r);const w=winner(id);if(!w)return {alive:true,won:r-1};if(w!==n)return {alive:false,won:r-1};r++}return {alive:false,won:7,champ:true}}
+function sure(n){const s=status(n);if(s.champ)return PRIZE[8];return PRIZE[s.won+1]}
+function expected(n,rc){let ev=0,prev=1;for(let r=1;r<=7;r++){ev+=(prev-rc[r-1])*PRIZE[r];prev=rc[r-1]}return ev+prev*PRIZE[8]}
+
+// Spielplan
+const DAYS=[];let BYDAY={};
+const addM=(d,s,m)=>{(BYDAY[d]=BYDAY[d]||{N:[],A:[]})[s].push(m);if(!DAYS.includes(d))DAYS.push(d)};
+function buildSchedule(){DAYS.length=0;BYDAY={};
+ D.sch.forEach(m=>addM(m.d,m.s,{no:m.no,r:m.r,id:m.p&&P[m.p[0]]?slotOf(m.p[0],m.r):null}));
+ DAYS.sort();for(const d in BYDAY){BYDAY[d].N.sort((a,b)=>a.no-b.no);BYDAY[d].A.sort((a,b)=>a.no-b.no)}}
+const WD=["So","Mo","Di","Mi","Do","Fr","Sa"],MON=["Jan.","Feb.","März","Apr.","Mai","Juni","Juli","Aug.","Sep.","Okt.","Nov.","Dez."];
+const dobj=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const dlab=s=>{const d=dobj(s);return `${WD[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`};
+const dlong=s=>{const d=dobj(s);return `${["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}`};
+const now=new Date();const todayS=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+buildSchedule();
+let curDay=DAYS.find(d=>d>=todayS)||DAYS[DAYS.length-1];
+const sessStart=(d,s,r)=>r===6?"20:30":r===7?"21:00":s==="N"?"13:30":"20:00";
+
+function tvChips(d,s){const k=d+s;return `<span class="chip s1">Sport1 ${S1[k]?esc(S1[k]):"live"}</span><span class="chip dz">DAZN</span><span class="chip pl">Pluto TV (gratis)</span><span class="chip sk">Sky Sports (UK)</span>`}
+
+function matchTile(m,d,s,i){
+ if(!m.id){return `<div class="tile"><div class="when"><span>${RN[m.r]} · Spiel ${m.no}</span><span>${s==="N"?"Nachmittag":"Abend"}</span></div><p class="empty">Paarung wird nach den Vorrunden angesetzt.</p></div>`}
+ const [a,b]=pair(m.id);const r=+m.id[0];const res=R[m.id];
+ const de=isDE(a)||isDE(b);const time=r===1?SLOT[s][i]:"";
+ const head=`<div class="when"><span>${time?"ca. "+time+" Uhr · ":""}${RN[r]} · Spiel ${m.no}</span><span>${res?"Endstand":"Tipp"}</span></div>`;
+ const natOf=n=>esc(NATN[P[n].nat]||P[n].nat||"");
+ if(res){const w1=res.s1>res.s2;
+  const sub=(av,t,h)=>[av?"Ø "+dec(av):"",t!=null?t+"× 180":"",(h||[]).length?"Finish "+h.join(", "):""].filter(Boolean).join(" · ")||"&nbsp;";
+  return `<div class="tile${de?" de":""}">${head}<div class="sb">
+   <div class="mk"></div><div class="pn${w1?"":" lost"}"><span>${tag(a)}</span><small>${sub(res.a1,res.t1,res.h1)}</small></div><div class="sc${w1?" w":""}">${res.s1}</div>
+   <div class="mk g"></div><div class="pn${w1?" lost":""}"><span>${tag(b)}</span><small>${sub(res.a2,res.t2,res.h2)}</small></div><div class="sc${w1?"":" w"}">${res.s2}</div></div>
+   ${(res.sets&&res.sets.length)||res.note?`<div class="body">${res.sets&&res.sets.length?`<div class="sets" aria-label="Legs je Satz">${res.sets.map((x,j)=>`<span>Satz ${j+1}: ${x[0]}:${x[1]}</span>`).join("")}</div>`:""}${res.note?`<div class="meta"><span>${esc(res.note)}</span></div>`:""}</div>`:""}</div>`}
+ const x=pm(a,b,NS[r]);const tip=x.best.split(":");const pa=x.p;
+ return `<div class="tile${de?" de":""}">${head}<div class="sb">
+  <div class="mk"></div><div class="pn"><span>${tag(a)}</span><small>${natOf(a)} · Stärke ${dec(rating(a),1)}</small></div><div class="sc tip">${tip[0]}</div>
+  <div class="mk g"></div><div class="pn"><span>${tag(b)}</span><small>${natOf(b)} · Stärke ${dec(rating(b),1)}</small></div><div class="sc tip">${tip[1]}</div></div>
+  <div class="body"><div class="bar" role="img" aria-label="Siegchance ${esc(a)} ${pct(pa)}, ${esc(b)} ${pct(1-pa)}"><span class="b1" style="flex-basis:${pa*100}%">${pa>0.12?pct(pa):""}</span><span class="b2" style="flex-basis:${(1-pa)*100}%">${pa<0.88?pct(1-pa):""}</span></div>
+  <div class="meta"><span>Faire Quote ${dec(1/pa)} : ${dec(1/(1-pa))}</span><span>Tipp ${x.best} (${pct(x.sc[x.best])})</span></div>
+  ${whyText(a,b)}</div></div>`}
+function whyText(a,b){const parts=[a,b].map(n=>{const m=MOOD.find(x=>x.n===n);const f=FORM[n];const bits=[];if(m&&useMood&&m.adj)bits.push(`${m.adj>0?"+":"−"}${dec(Math.abs(m.adj),1)} für Form/Emotion: ${m.fx}`);if(f)bits.push(`${f>0?"+":"−"}${dec(Math.abs(f),1)} für das bisherige Turnier-Average.`);const au=AUTO[n];if(au&&useMood&&au.adj)bits.push(`${au.adj>0?"+":"−"}${dec(Math.abs(au.adj),1)} aus dem Turnierverlauf: ${au.notes.join("; ")}.`);return bits.length?`<p><b>${esc(n)}:</b> ${esc(bits.join(" "))}</p>`:""}).join("");
+ return parts?`<details class="why"><summary>Warum</summary>${parts}</details>`:""}
+
+function renderDays(){
+ document.getElementById("days").innerHTML=DAYS.map(d=>{const t=BYDAY[d];const rs=[...new Set([...t.N,...t.A].map(m=>m.r))];return `<button type="button" data-d="${d}" aria-pressed="${d===curDay}" class="${d===todayS?"today":""}">${dlab(d)}<small>${rs.map(r=>RN[r].replace(". Runde"," R.").replace("Achtelfinale","AF").replace("Viertelfinale","VF").replace("Halbfinale","HF")).join(", ")}</small></button>`}).join("");
+ const cur=document.querySelector(`#days button[data-d="${curDay}"]`);if(cur)cur.scrollIntoView({block:"nearest",inline:"center"});
+}
+function renderDay(){
+ const t=BYDAY[curDay];
+ document.getElementById("dTitle").textContent=(curDay===todayS?"Heute, ":"")+dlong(curDay);
+ let h="";for(const s of ["N","A"]){if(!t[s].length)continue;const r=t[s][0].r;
+  h+=`<div class="sess"><div class="shead"><h3>${s==="N"?"Nachmittag":"Abend"}, ab ${sessStart(curDay,s,r)} Uhr</h3><div class="tv">${tvChips(curDay,s)}</div></div><div class="tiles">${t[s].map((m,i)=>matchTile(m,curDay,s,i)).join("")}</div></div>`}
+ const next=DAYS.filter(d=>d>curDay).slice(0,1);
+ if(curDay>="2026-12-23"&&curDay<"2026-12-27")h+=`<p class="note">Weihnachtspause vom 24. bis 26. Dezember; am 31. Dezember wird ebenfalls nicht gespielt. Sport1 zeigt an spielfreien Tagen Highlights.</p>`;
+ document.getElementById("day").innerHTML=h;
+}
+
+// Turnierbaum
+let curSec=0;
+function bmHTML(id){const r=+id.split("-")[0];const res=R[id];const [a,b]=pair(id);
+ const row=(n,sc,win,lose,alt)=>`<div class="row${win?" w":""}${lose?" l":""}${n&&isDE(n)?" de":""}"><span>${n?tag(n):alt}</span><b>${sc}</b></div>`;
+ if(a&&b){if(res){return `<div class="bm">${row(a,res.s1,res.s1>res.s2,res.s1<res.s2)}${row(b,res.s2,res.s2>res.s1,res.s2<res.s1)}</div>`}
+  const p=pm(a,b,NS[r]).p;return `<div class="bm">${row(a,pct(p))}${row(b,pct(1-p))}</div>`}
+ const ks=kids(id);const side=(n,k)=>{if(n)return row(n,"");const dd=Object.entries(dist(k,useMood)).sort((x,y)=>y[1]-x[1]);const top=dd[0];return `<div class="row"><span style="color:var(--mut)">${esc(top[0])} ?</span><b style="color:var(--mut)">${pct(top[1])}</b></div>`+(dd[1]?`<div class="alts">oder ${esc(dd[1][0])} (${pct(dd[1][1])})${dd[2]?", "+esc(dd[2][0])+" ("+pct(dd[2][1])+")":""}</div>`:"")};
+ return `<div class="bm">${side(a,ks[0])}${side(b,ks[1])}</div>`}
+function renderBracket(){
+ document.getElementById("secBtns").innerHTML=[...Array(8)].map((_,i)=>{const top=D.secs[i].filter(p=>p[1]).sort((x,y)=>x[1]-y[1])[0];return `<button type="button" data-s="${i}" aria-pressed="${curSec===i}">Sektion ${i+1} · ${esc(top[0].split(" ").slice(-1)[0])}</button>`}).join("")+`<button type="button" data-s="8" aria-pressed="${curSec===8}">Finalrunde</button>`;
+ let h;
+ if(curSec<8){h=`<div class="bracket">`+[1,2,3,4].map(r=>`<div class="col"><h4>${RN[r]} · Best of ${2*NS[r]-1}</h4>${[...Array(8>>(r-1))].map((_,m)=>bmHTML(`${r}-${curSec}-${m}`)).join("")}</div>`).join("")+`</div>`}
+ else{h=`<div class="bracket fin">`+[5,6,7].map(r=>`<div class="col"><h4>${RN[r]} · Best of ${2*NS[r]-1}</h4>${idsOf(r).map(bmHTML).join("")}</div>`).join("")+`</div>`}
+ document.getElementById("bracket").innerHTML=h;
+}
+
+// Titelchancen
+let RC={},RC0={};
+function calcAll(){R=RES();calcForm();calcAuto();DIST={};DIST2={};ALT={};
+ RC={};RC0={};for(const n in P){RC[n]=reach(n,useMood);}
+ const saved=useMood;// zweite Variante
+ for(const n in P){RC0[n]=reachAlt(n,!saved)}}
+function reachAlt(n,mood){const out=[];for(let r=1;r<=7;r++)out.push((distAlt(slotOf(n,r),mood)[n])||0);return out}
+let ALT={};
+function distAlt(id,mood){const key=id+"|"+mood;if(ALT[key])return ALT[key];
+ const r=+id.split("-")[0],N=NS[r];let L,Rr;
+ if(r===1){const p=pair(id);L={[p[0]]:1};Rr={[p[1]]:1}}else{const [x,y]=kids(id);L=distAlt(x,mood);Rr=distAlt(y,mood)}
+ const w=winner(id);if(w)return ALT[key]={[w]:1};
+ const out={};for(const a in L)for(const b in Rr){const pr=L[a]*Rr[b];if(pr<1e-7)continue;const q=pm(a,b,N,mood).p;out[a]=(out[a]||0)+pr*q;out[b]=(out[b]||0)+pr*(1-q)}
+ return ALT[key]=out;}
+function renderChances(){
+ const list=Object.keys(P).sort((a,b)=>RC[b][6]-RC[a][6]);
+ const top=list.slice(0,16),mx=RC[list[0]][6];
+ const withM=useMood?RC:RC0,noM=useMood?RC0:RC;
+ const f=list[0];
+ document.getElementById("cTitle").textContent=RC[f][6]<0.5?`${f} ist Favorit, doch das Feld hat zusammen die besseren Chancen`:`${f} ist klarer Favorit`;
+ document.getElementById("cLead").textContent=`Das Modell sieht ${f} bei ${pct1(RC[f][6])} Titelchance, vor ${list[1]} (${pct1(RC[list[1]][6])}) und ${list[2]} (${pct1(RC[list[2]][6])}). Bester Deutscher: ${list.find(isDE)} mit ${pct1(RC[list.find(isDE)][6])}.`;
+ const scale=Math.max(mx,...top.map(n=>RC0[n][6]))*1.05;
+ document.getElementById("trows").innerHTML=top.map(n=>`<div class="trow"><div class="lbl">${tag(n)}<small>${status(n).alive?"im Turnier":"ausgeschieden"}${(MA[n]||0)+(AUTO[n]?AUTO[n].adj:0)?` · Form ${(MA[n]||0)+(AUTO[n]?AUTO[n].adj:0)>0?"+":"−"}${dec(Math.abs((MA[n]||0)+(AUTO[n]?AUTO[n].adj:0)),1)}`:""}</small></div><div class="track"><i class="a" style="width:${RC[n][6]/scale*100}%"></i><i class="g" style="width:${RC0[n][6]/scale*100}%"></i></div><div class="v">${pct1(RC[n][6])}</div></div>`).join("");
+ const od=Object.keys(ODDS).sort((a,b)=>RC[b][6]-RC[a][6]);
+ document.getElementById("oddsT").innerHTML=`<tr><th>Spieler</th><th class="n">Modell</th><th class="n">Faire Quote</th><th class="n">Beste Quote</th><th>Value</th></tr>`+od.map(n=>{const p=RC[n][6],q=ODDS[n][0],v=p*q;return `<tr class="${isDE(n)?"derow":""}"><td>${tag(n)}</td><td class="n">${pct1(p)}</td><td class="n">${p>0?dec(1/p,1):"–"}</td><td class="n">${dec(q,q<10?2:0)} <small>${esc(ODDS[n][1])}</small></td><td class="${v>1.1?"pos":""}">${v>1.1?"ja, "+dec(v,2):""}</td></tr>`}).join("");
+ const t32=list.slice(0,32);
+ document.getElementById("roundT").innerHTML=`<tr><th>Spieler</th>${["2. Runde","3. Runde","Achtelf.","Viertelf.","Halbf.","Finale","Titel"].map(x=>`<th class="n">${x}</th>`).join("")}</tr>`+t32.map(n=>`<tr class="${isDE(n)?"derow":""}"><td>${tag(n)}</td>${RC[n].map(v=>`<td class="n">${pct(v)}</td>`).join("")}</tr>`).join("");
+}
+function renderMoods(){
+ const auto=Object.keys(AUTO).filter(n=>!MOOD.some(m=>m.n===n)&&AUTO[n].notes.length).sort((a,b)=>Math.abs(AUTO[b].adj)-Math.abs(AUTO[a].adj)||RC[b][6]-RC[a][6]).slice(0,9);
+ const card=(n,m)=>{const au=AUTO[n];const tot=(m?m.adj:0)+(au?au.adj:0);const a=(useMood?RC:RC0)[n][6],b=(useMood?RC0:RC)[n][6];const d=a-b;const st=status(n);
+  const t=m?m.t:tot>0?"up":tot<0?"down":"flat";
+  const effTitle=Math.abs(d)>=0.0005?`Titelchance ${pct1(b)} → ${pct1(a)}`:"Titelchance praktisch unverändert";
+  const next=nextMatch(n);
+  return `<article class="mood ${t}"><h3><span>${tag(n)}</span><span class="adj ${tot>0?"pos":tot<0?"neg":""}">${tot>0?"+":tot<0?"−":"±"}${dec(Math.abs(tot),1)}</span></h3>
+  ${m?`<div><div class="lbl2">Form und Trend ${t==="up"?"↗":t==="down"?"↘":"→"}</div><p>${esc(m.form)}</p></div>
+  <div><div class="lbl2">Gezeigte Emotionen</div><p>${esc(m.emo)}</p></div>
+  <div><div class="lbl2">Auswirkung</div><p>${esc(m.fx)}</p></div>`:""}
+  ${au&&au.notes.length?`<div><div class="lbl2">Im Turnier, automatisch ausgewertet${au.adj?` (${au.adj>0?"+":"−"}${dec(Math.abs(au.adj),1)})`:""}</div><p>${esc(au.notes.join(". "))}.</p></div>`:""}
+  <div class="eff">${st.alive?"":"Ausgeschieden. "}${effTitle}${next?`<br>Nächstes Spiel: ${esc(next)}`:""}</div></article>`};
+ document.getElementById("moods").innerHTML=MOOD.map(m=>card(m.n,m)).join("")+auto.map(n=>card(n,null)).join("");
+}
+function nextMatch(n){const st=status(n);if(!st.alive)return "";const r=st.won+1;const id=slotOf(n,r);const [a,b]=pair(id);const o=a===n?b:a;
+ if(o){const p=pm(n,o,NS[r]).p;return `${RN[r]} gegen ${o}, Siegchance ${pct(p)}`}
+ const k=kids(id).find(x=>!(n in dist(x,useMood)));const dd=Object.entries(dist(k,useMood)).sort((x,y)=>y[1]-x[1]);return `${RN[r]}, wohl gegen ${dd[0][0]} (${pct(dd[0][1])})`}
+
+// Statistiken
+function renderStats(){
+ const agg={};const add=(n,a,t,h,opp,id)=>{const g=agg[n]=agg[n]||{n,avgs:[],t:0,tKnown:false,h:[],best:0,bestOpp:""};if(a){g.avgs.push(a);if(a>g.best){g.best=a;g.bestOpp=opp}}if(t!=null){g.t+=t;g.tKnown=true}(h||[]).forEach(x=>g.h.push(x))};
+ let nm=0,n180=0,known180=false;
+ for(const id in R){const [a,b]=pair(id);if(!a||!b)continue;const r=R[id];nm++;add(a,r.a1,r.t1,r.h1,b,id);add(b,r.a2,r.t2,r.h2,a,id);if(r.t1!=null){n180+=r.t1;known180=true}if(r.t2!=null){n180+=r.t2;known180=true}}
+ const G=Object.values(agg);
+ const blk=(title,rows,emptyTxt)=>`<div class="rank"><h3>${title}</h3>${rows.length?`<ol>${rows.join("")}</ol>`:`<p class="empty">${emptyTxt}</p>`}</div>`;
+ const li=(n,v,sm)=>`<li><span>${tag(n)}${sm?` <small>${esc(sm)}</small>`:""}</span><b>${v}</b></li>`;
+ const avgR=G.filter(g=>g.avgs.length).map(g=>({n:g.n,v:g.avgs.reduce((x,y)=>x+y,0)/g.avgs.length,c:g.avgs.length})).sort((a,b)=>b.v-a.v).slice(0,10).map(x=>li(x.n,dec(x.v),x.c+(x.c>1?" Spiele":" Spiel")));
+ const bestR=G.filter(g=>g.best).sort((a,b)=>b.best-a.best).slice(0,10).map(g=>li(g.n,dec(g.best),"gegen "+g.bestOpp));
+ const t180=G.filter(g=>g.tKnown).sort((a,b)=>b.t-a.t).slice(0,10).map(g=>li(g.n,g.t+"×"));
+ const allH=[];G.forEach(g=>g.h.forEach(x=>allH.push({n:g.n,v:x})));
+ const hfR=allH.sort((a,b)=>b.v-a.v).slice(0,10).map(x=>li(x.n,x.v,x.v===170?"Big Fish":""));
+ const big=G.map(g=>({n:g.n,c:g.h.filter(x=>x===170).length})).filter(x=>x.c).sort((a,b)=>b.c-a.c).map(x=>li(x.n,x.c+"×"));
+ const cnt=G.map(g=>({n:g.n,c:g.h.filter(x=>x>=100).length})).filter(x=>x.c).sort((a,b)=>b.c-a.c).slice(0,10).map(x=>li(x.n,x.c+"×"));
+ const e180="Für die bisherigen Spiele liegen noch keine 180er-Zahlen vor. Trag sie unter „Ergebnisse eintragen“ ein, dann erscheint hier die Rangliste.";
+ document.getElementById("ranks").innerHTML=blk("Bestes Turnier-Average",avgR,"Noch kein Spiel mit Average.")+blk("Höchstes Match-Average",bestR,"Noch kein Spiel mit Average.")+blk("Meiste 180er",t180,e180)+blk("Höchste Finishes",hfR,"Noch keine High Finishes erfasst.")+blk("Big Fish (170er Finish)",big,"Noch kein 170er Finish erfasst.")+blk("Meiste Finishes ab 100",cnt,"Noch keine High Finishes erfasst.");
+ const avgs=G.flatMap(g=>g.avgs);const ton=avgs.filter(x=>x>=100).length;
+ document.getElementById("sLead").textContent=`${nm} von 127 Spielen gespielt. Turnierschnitt bisher ${avgs.length?dec(avgs.reduce((x,y)=>x+y,0)/avgs.length):"–"} Punkte, ${ton} ${ton===1?"Average":"Averages"} über 100${known180?`, ${n180} erfasste 180er`:""}. Zum Vergleich: Bei der WM 2026 lag Littler über das ganze Turnier bei 103,69, das höchste Einzel-Average spielte Gian van Veen mit 108,28.`;
+ document.getElementById("majT").innerHTML=`<tr><th>Monat</th><th>Turnier</th><th>Sieger</th><th class="n">Ergebnis</th><th>Finalgegner</th><th class="n">Ø Sieger</th><th class="n">Ø Gegner</th></tr>`+MAJ.map(m=>`<tr class="${isDE(m[2])||isDE(m[4])?"derow":""}"><td>${m[0]}</td><td>${esc(m[1])}</td><td><b>${esc(m[2])}</b></td><td class="n">${m[3]}</td><td>${esc(m[4])}</td><td class="n">${m[5]}</td><td class="n">${m[6]}</td></tr>`).join("");
+ document.getElementById("histT").innerHTML=`<tr><th>WM</th><th>Weltmeister</th><th class="n">Finale</th><th>Finalgegner</th></tr>`+HIST.map(h=>`<tr><td>${h[0]}</td><td><b>${esc(h[1])}</b></td><td class="n">${h[2]}</td><td>${esc(h[3])}</td></tr>`).join("");
+}
+
+// Preisgeld
+function renderMoney(){
+ const rows=[["Weltmeister",1,1000000],["Finalist",1,400000],["Halbfinale",2,200000],["Viertelfinale",4,100000],["Achtelfinale",8,60000],["3. Runde",16,35000],["2. Runde",32,25000],["1. Runde",64,15000]];
+ document.getElementById("prizeRows").innerHTML=rows.map(r=>`<div class="prow"><span>${r[0]} <small style="color:var(--mut)">${r[1]}×</small></span><div class="track"><i style="width:${r[2]/10000}%"></i></div><b>${gbp(r[2])}</b></div>`).join("");
+ const nat={};for(const n in P){const s=sure(n);const k=P[n].nat||"?";nat[k]=(nat[k]||0)+s}
+ const nr=Object.entries(nat).sort((a,b)=>b[1]-a[1]).slice(0,10),mx=nr[0][1];
+ document.getElementById("natRows").innerHTML=`<div class="prize">${nr.map(([k,v])=>`<div class="prow"><span>${esc(NATN[k]||k)}</span><div class="track"><i style="width:${v/mx*100}%"></i></div><b>${gbp(v)}</b></div>`).join("")}</div>`;
+ const list=Object.keys(P).map(n=>({n,s:sure(n),e:expected(n,RC[n]),st:status(n)})).sort((a,b)=>b.e-a.e||b.s-a.s);
+ document.getElementById("moneyT").innerHTML=`<tr><th>Spieler</th><th>Stand</th><th class="n">Sicher</th><th class="n">In Euro</th><th class="n">Erwartet</th></tr>`+list.slice(0,40).map(x=>`<tr class="${isDE(x.n)?"derow":""}"><td>${tag(x.n)}</td><td>${x.st.champ?"Weltmeister":x.st.alive?(x.st.won?RN[x.st.won]+" gewonnen":"noch nicht gespielt"):"raus in "+RN[x.st.won+1]}</td><td class="n">${gbp(x.s)}</td><td class="n">${eur(x.s)}</td><td class="n">${gbp(x.e)}</td></tr>`).join("");
+}
+
+// KPIs
+function renderKpis(){const f=Object.keys(P).sort((a,b)=>RC[b][6]-RC[a][6])[0];const nm=Object.keys(R).length;
+ const deAlive=Object.keys(P).filter(n=>isDE(n)&&status(n).alive).length;
+ document.getElementById("kpis").innerHTML=`<div class="kpi"><div class="num">${pct1(RC[f][6])}</div><small>Titelchance ${esc(f)}</small></div><div class="kpi"><div class="num">${nm}/127</div><small>Spiele gespielt</small></div><div class="kpi"><div class="num">${deAlive}</div><small>Deutsche noch im Turnier</small></div>`}
+
+// Eintragen
+function openMatches(){const out=[];for(let r=1;r<=7;r++)for(const id of idsOf(r)){const [a,b]=pair(id);if(a&&b)out.push({id,a,b,r,done:!!R[id]})}return out}
+function renderEntry(){const om=openMatches();const sel=document.getElementById("eMatch");const prev=sel.value;
+ sel.innerHTML=om.filter(m=>!m.done).map(m=>`<option value="${m.id}">${RN[m.r]}: ${esc(m.a)} – ${esc(m.b)}</option>`).join("");
+ if([...sel.options].some(o=>o.value===prev))sel.value=prev;updLabels();
+ const mine=Object.keys(MINE);
+ document.getElementById("mine").innerHTML=mine.length?`<table>${mine.map(id=>{const [a,b]=pair(id);const r=MINE[id];return `<tr><td>${esc(a||"?")} ${r.s1}:${r.s2} ${esc(b||"?")}</td><td><button class="btn sec" type="button" data-del="${id}">Löschen</button></td></tr>`}).join("")}</table>`:`<p class="empty">Noch keine eigenen Einträge.</p>`;
+ // Tippbilanz
+ const done=Object.keys(R).filter(id=>{const [a,b]=pair(id);return a&&b});
+ let hit=0,exact=0;const rows=done.map(id=>{const [a,b]=pair(id);const r=+id[0];const x=md(base(a)+(MA[a]||0),base(b)+(MA[b]||0),NS[r]);const res=R[id];const fav=x.p>=0.5;const ok=(res.s1>res.s2)===fav;const ex=x.best===res.s1+":"+res.s2;if(ok)hit++;if(ex)exact++;return `<tr><td>${esc(a)} – ${esc(b)}</td><td class="n">${x.best}</td><td class="n">${res.s1}:${res.s2}</td><td class="${ok?"pos":"neg"}">${ex?"exakt":ok?"Sieger richtig":"daneben"}</td></tr>`});
+ document.getElementById("ledger").innerHTML=done.length?`<p>${hit} von ${done.length} Siegern richtig, ${exact} exakte Satzergebnisse.</p><div class="scroll"><table><tr><th>Spiel</th><th class="n">Tipp</th><th class="n">Ergebnis</th><th></th></tr>${rows.join("")}</table></div><p class="note">Tipp vor dem Spiel, ohne das Average aus genau diesem Spiel.</p>`:`<p class="empty">Noch keine Spiele.</p>`;
+}
+function updLabels(){const id=document.getElementById("eMatch").value;if(!id){document.getElementById("eL1").textContent="Spieler 1";document.getElementById("eL2").textContent="Spieler 2";return}const [a,b]=pair(id);document.getElementById("eL1").textContent="Sätze "+a;document.getElementById("eL2").textContent="Sätze "+b}
+const numOr=(v)=>v===""?null:Number(v);
+const fin=s=>s.split(/[,; ]+/).map(Number).filter(x=>x>=100&&x<=170);
+
+// Fakten
+function renderFacts(){const de=Object.keys(P).filter(isDE);const women=["Beau Greaves","Lisa Ashton","Fallon Sherrock","Gemma Hayter","Vicky Pruim"];
+ const F=[
+  ["Format",`128 Spieler, alle 32 Gesetzten starten in Runde 1. Gespielt wird in Sätzen zu je höchstens fünf Legs. Im Entscheidungssatz gilt ab 2:2 der Tie-Break: zwei Legs Vorsprung, bei 5:5 entscheidet ein Sudden-Death-Leg.`],
+  ["Neue Halle",`Erstmals in der Great Hall des Alexandra Palace statt nach 19 Jahren in der West Hall. 180.000 Tickets, erstmals per Losverfahren vergeben.`],
+  ["Littlers Hattrick",`Luke Littler kann als zweiter Spieler nach Phil Taylor drei PDC-Weltmeisterschaften in Folge gewinnen. Er gewann 2026 fünf Majors in Folge, verlor aber seit dem Sommer mehrfach früh.`],
+  ["Grand-Slam-Omen",`Laut dartn.de wurde der Grand-Slam-Sieger in den vergangenen fünf Jahren jedes Mal auch Weltmeister. 2026 heißt der Grand-Slam-Sieger Gerwyn Price.`],
+  ["Deutsche im Feld",`${de.length} Deutsche: ${de.map(n=>n+(P[n].seed?" ("+P[n].seed+")":"")).join(", ")}. Martin Schindler ist nach dem Sieg bei den Players Championship Finals der erste deutsche Major-Sieger.`],
+  ["Frauen im Feld",`${women.join(", ")}. Fallon Sherrock ist zum siebten Mal dabei und die einzige Frau, die bei einer PDC-WM bisher Spiele gewonnen hat. Beau Greaves gewann als erste Frau einen PDC-Ranglistentitel.`],
+  ["Debütanten und Rekorde",`30 Spieler sind zum ersten Mal dabei, darunter Greg Ritchie, David Fidler und Brody Klinge. Raymond van Barneveld spielt seine 34. Weltmeisterschaft (PDC und BDO zusammen), Rekord.`],
+  ["Fernsehen",`Sport1 überträgt alle Sessions im Free-TV, zum letzten Mal: Ab der WM 2027/28 liegen die Free-TV-Rechte bei ProSiebenSat.1. DAZN zeigt alle Sessions, dazu gratis den DAZN-Darts-Kanal bei Pluto TV. In Österreich und der Schweiz: DAZN und Pluto TV. In Großbritannien: Sky Sports.`],
+  ["Termine",`Erste Runde 11. bis 19. Dezember, zweite Runde 20. bis 23. Dezember, Weihnachtspause 24. bis 26. Dezember. 3. Runde 27. bis 29. Dezember, Achtelfinale 29. und 30. Dezember, Viertelfinale an Neujahr, Halbfinale am 2. Januar, Finale am Sonntag, 3. Januar, ab 21 Uhr.`]];
+ document.getElementById("facts").innerHTML=F.map(f=>`<div><h3>${esc(f[0])}</h3><p>${esc(f[1])}</p></div>`).join("");}
+
+function renderBoard(){const svg=document.getElementById("dboard");const C=250,ORD=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+ const pt=(r,deg)=>[C+r*Math.cos(deg*Math.PI/180),C+r*Math.sin(deg*Math.PI/180)];
+ const arc=(r1,r2,a1,a2,f)=>{const [x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1);return `<path d="M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z" fill="${f}" stroke="#8e959b" stroke-width=".8"/>`};
+ let s=`<circle cx="${C}" cy="${C}" r="232" fill="#050505" stroke="#2a2a2a" stroke-width="4"/>`;
+ ORD.forEach((n,i)=>{const a1=-99+i*18,a2=a1+18,dark=i%2===0,ring=dark?"#e1252f":"#12a35a",single=dark?"#111":"#efdcb3";
+  s+=arc(19,100,a1,a2,single)+arc(100,110,a1,a2,ring)+arc(110,160,a1,a2,single)+arc(160,172,a1,a2,ring);
+  const [tx,ty]=pt(200,a1+9);s+=`<text x="${tx}" y="${ty+10}" text-anchor="middle" font-size="30" fill="#f3e8cf">${n}</text>`});
+ s+=`<circle cx="${C}" cy="${C}" r="19" fill="#12a35a" stroke="#8e959b"/><circle cx="${C}" cy="${C}" r="8" fill="#e1252f" stroke="#8e959b"/>`;
+ const top=Object.keys(P).sort((a,b)=>RC[b][6]-RC[a][6]).slice(0,3);
+ const spots=[pt(105,-90),[C+3,C-2],pt(105,108)],fl=["#ffce00","#e1252f","#12a35a"];
+ const LY=[150,262,374];
+ top.forEach((n,i)=>{const [x,y]=spots[i],ang=[32,8,-14][i]*Math.PI/180,L=150,cs=Math.cos(ang),sn=Math.sin(ang),P2=f=>[x+f*L*cs,y+f*L*sn],[ex,ey]=P2(1),[fx,fy]=P2(.68),[bx,by]=P2(.42),[sx,sy]=P2(.1),px=-sn,py=cs;
+  s+=`<g class="dart"><line x1="${x}" y1="${y}" x2="${sx}" y2="${sy}" stroke="#e6e6e6" stroke-width="2.5"/><line x1="${sx}" y1="${sy}" x2="${bx}" y2="${by}" stroke="#b9bfc4" stroke-width="8" stroke-linecap="round"/><line x1="${bx}" y1="${by}" x2="${ex}" y2="${ey}" stroke="#555" stroke-width="3"/>
+  <path d="M${fx} ${fy}L${ex+px*15} ${ey+py*15}L${ex} ${ey}L${ex-px*15} ${ey-py*15}Z" fill="${fl[i]}" stroke="#000" stroke-width="1.5"/>
+  <path d="M${ex+8} ${ey}L560 ${LY[i]}" stroke="${fl[i]}" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+  <text x="566" y="${LY[i]-4}" font-size="34" fill="#fff">${esc(n.split(" ").slice(-1)[0])}</text><text x="566" y="${LY[i]+30}" font-size="34" fill="${fl[i]}">${esc(pct1(RC[n][6]))}</text></g>`});
+ svg.setAttribute("viewBox","8 8 700 484");svg.innerHTML=s;}
+function renderAll(){calcAll();renderBoard();renderKpis();renderDays();renderDay();renderBracket();renderChances();renderMoods();renderStats();renderMoney();renderEntry();}
+
+// Events
+document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;curDay=b.dataset.d;renderDays();renderDay()});
+document.getElementById("secBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;curSec=+b.dataset.s;renderBracket()});
+document.getElementById("moodT").addEventListener("change",e=>{useMood=e.target.checked;renderAll()});
+document.getElementById("eMatch").addEventListener("change",updLabels);
+document.getElementById("entry").addEventListener("submit",e=>{e.preventDefault();const id=document.getElementById("eMatch").value;const msg=document.getElementById("eMsg");if(!id){msg.textContent="Kein offenes Spiel ausgewählt.";return}
+ const r=+id[0],N=NS[r];const s1=+document.getElementById("eS1").value,s2=+document.getElementById("eS2").value;
+ if(!((s1===N&&s2<N)||(s2===N&&s1<N))){msg.style.color="var(--red)";msg.textContent=`Ungültig: In der ${RN[r]} braucht der Sieger ${N} Sätze.`;return}
+ MINE[id]={s1,s2,a1:numOr(document.getElementById("eA1").value),a2:numOr(document.getElementById("eA2").value),t1:numOr(document.getElementById("eT1").value),t2:numOr(document.getElementById("eT2").value),h1:fin(document.getElementById("eH1").value),h2:fin(document.getElementById("eH2").value),note:document.getElementById("eN").value.trim()||null,at:new Date().toISOString()};
+ saveMine();e.target.reset();msg.style.color="";msg.textContent="Gespeichert, alles neu berechnet.";renderAll()});
+document.getElementById("mine").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
+ // abhängige Einträge späterer Runden mit löschen
+ delete MINE[id];R=RES();for(const k of Object.keys(MINE)){const [a,bb]=pair(k);if(!a||!bb)delete MINE[k]}saveMine();renderAll()});
+document.getElementById("cp").addEventListener("click",async()=>{const t=JSON.stringify(MINE);const io=document.getElementById("io");io.value=t;try{await navigator.clipboard.writeText(t);document.getElementById("eMsg").textContent="Einträge in die Zwischenablage kopiert."}catch(err){io.select();document.getElementById("eMsg").textContent="Text steht im Feld unten, bitte von Hand kopieren."}});
+document.getElementById("imp").addEventListener("click",()=>{try{const o=JSON.parse(document.getElementById("io").value);if(typeof o!=="object"||!o)throw 0;MINE=o;saveMine();renderAll();document.getElementById("eMsg").textContent="Einträge geladen."}catch(err){const m=document.getElementById("eMsg");m.style.color="var(--red)";m.textContent="Der Text ließ sich nicht lesen."}});
+
+// ---- Aktualisierung: direkt von Wikipedia (funktioniert überall außer in Seiten, die fremde Abrufe sperren) ----
+const WIKI="https://en.wikipedia.org/w/api.php?action=query&prop=revisions&rvprop=content|timestamp&rvslots=main&titles=2027_PDC_World_Darts_Championship&format=json&formatversion=2&origin=*";
+const normN=s=>s.replace(/ł/g,"l").replace(/’/g,"'").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+const POSN={};D.secs.forEach(s=>s.forEach(p=>POSN[normN(p[0])]=p[0]));
+function parseWiki(t){const i0=t.indexOf("==Schedule=="),i1=t.indexOf("==Draw==");if(i0<0||i1<0)throw new Error("Aufbau unbekannt");
+ const clean=s=>s.replace(/\[\[([^|\]]*\|)?([^\]]*)\]\]/g,"$2").replace(/'{3}/g,"").trim();
+ const RD={"1":1,"2":2,"3":3,"4":4,"QF":5,"SF":6,"F":7},MO={December:12,January:1};
+ let day=null,sess=null,rnd=null;const out=[];
+ for(const line of t.slice(i0,i1).split("\n")){
+  let m=line.match(/title=\w+day, (\d+) (\w+) (\d+)/);if(m)day=`${m[3]}-${String(MO[m[2]]).padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  m=line.match(/(Afternoon|Evening) session/);if(m)sess=m[1]==="Afternoon"?"N":"A";
+  m=line.match(/^\| '{3}(\d+)'{3} \|\|(.*)/);if(!m||!day)continue;
+  let parts=m[2].split("||").map(x=>x.trim());
+  if(/rowspan/.test(parts[0])||/^(1|2|3|4|QF|SF|F)$/.test(parts[0])){rnd=parts[0].split("|").pop().trim();parts=parts.slice(1)}
+  const e={no:+m[1],d:day,s:sess,r:RD[rnd]};if(!e.r)continue;
+  const pl=x=>{x=clean(x.replace(/style="[^"]*" *\|/g,""));const av=x.match(/ ([\d.]+)$/);const n=x.replace(/ [\d.]+$/,"").trim();return [POSN[normN(n)]||null,av?+av[1]:null]};
+  const [p1,a1]=pl(parts[0]||""),[p2,a2]=pl(parts[2]||"");
+  if(p1&&p2){e.p=[p1,p2];const sc=(parts[1]||"").match(/\d+/g);
+   if(sc&&sc.length>=2){const sets=parts.slice(3).filter(x=>x.includes("dart score")).map(x=>x.match(/\d+/g).slice(0,2).map(Number));e.res=[+sc[0],+sc[1],a1,a2,sets]}}
+  out.push(e)}
+ if(out.length<100)throw new Error("Spielplan unvollständig");return out}
+const fmtTs=iso=>new Date(iso).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+" Uhr";
+const nRes=sch=>sch.filter(m=>m.res).length;
+function showStand(fetched){document.getElementById("stand").textContent="Stand: Wikipedia "+D.stand+(fetched?" · abgerufen "+new Date(fetched).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr":"")}
+function applySch(sch,stand,fetched){const before=nRes(D.sch);D.sch=sch;D.stand=stand;buildBuilt();buildSchedule();renderAll();showStand(fetched);return nRes(sch)-before}
+const LSW="dartwm27-wiki";
+try{const c=JSON.parse(localStorage.getItem(LSW)||"null");if(c&&c.sch&&nRes(c.sch)>=nRes(D.sch)){D.sch=c.sch;D.stand=c.stand;D.fetched=c.fetched;buildBuilt();buildSchedule()}}catch(e){}
+let lastPull=0;
+async function pullWiki(){const r=await fetch(WIKI,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
+ const rev=j.query.pages[0].revisions[0];const sch=parseWiki(rev.slots.main.content);const stand=fmtTs(rev.timestamp),now=Date.now();lastPull=now;
+ try{localStorage.setItem(LSW,JSON.stringify({sch,stand,fetched:now}))}catch(e){}
+ return applySch(sch,stand,now)}
+// Fallback in der Claude-Ansicht, die fremde Abrufe sperrt: Anfrage an Claude
+let thread=null;
+async function askClaude(){const manual="Schreib im Chat, in dem diese App entstanden ist, einfach „Aktualisieren“.";
+ let c=null;try{if(window.claude&&claude.use)c=await Promise.race([claude.use("comments"),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){c=null}
+ if(!c)return "Wikipedia ist gerade nicht erreichbar. Bitte später noch einmal versuchen.";
+ try{const st=await c.canSendToClaude();if(st!=="available")return st==="no_session"?"Gerade ist keine Claude-Sitzung erreichbar. "+manual:"Hier ist keine Aktualisierung möglich. "+manual;
+  const text=`Aktualisieren (${new Date().toLocaleString("de-DE")}): Bitte die neuesten Ergebnisse der Darts-WM holen, Form und Emotionen neu bewerten und die App neu aufbauen.`;
+  const r=thread?await c.sendToClaude({threadId:thread,text}):await c.sendToClaude({anchor:await c.anchorFor(document.getElementById("updBtn")),text});
+  thread=r.threadId;return "In dieser Ansicht sind direkte Abrufe gesperrt, deshalb ging die Anfrage an Claude. Die Seite lädt neu, sobald die neue Version fertig ist."}
+ catch(e){const k=e&&e.code;if(k==="reply_limit")thread=null;return k==="consent_required"?"Bitte erlaube der App, in deinem Namen an Claude zu schreiben, und klick dann noch einmal.":"Die Anfrage ging nicht durch. "+manual}}
+document.getElementById("updBtn").addEventListener("click",async()=>{const btn=document.getElementById("updBtn"),msg=document.getElementById("updMsg");
+ btn.disabled=true;msg.style.color="";msg.textContent="Hole die neuesten Ergebnisse …";
+ try{const n=await pullWiki();msg.textContent=n>0?`${n} neue${n===1?"s":""} Ergebnis${n===1?"":"se"} geladen, alles neu berechnet.`:"Alles aktuell, es gibt keine neuen Ergebnisse. Wikipedia trägt sie meist kurz nach Spielende ein."}
+ catch(e){msg.textContent=(window.claude&&claude.use)?await askClaude():"Wikipedia ist gerade nicht erreichbar (keine Verbindung oder zu viele Anfragen). Die bisherigen Daten bleiben erhalten. Bitte in ein paar Minuten noch einmal tippen."}
+ btn.disabled=false});
+showStand(D.fetched);
+// beim Öffnen und beim Zurückkehren in die App still aktualisieren
+const quiet=()=>{if(Date.now()-lastPull>120000)pullWiki().catch(()=>{})};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")quiet()});
+setTimeout(quiet,300);
+// Android: als App installieren
+let instEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;document.getElementById("instBtn").hidden=false});
+document.getElementById("instBtn").addEventListener("click",async()=>{if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;document.getElementById("instBtn").hidden=true});
+if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+renderFacts();renderAll();
+}
+</script>
+</body>
+</html>

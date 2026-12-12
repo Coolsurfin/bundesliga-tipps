@@ -139,6 +139,8 @@ footer a{color:#fff}
 .livesum{font-weight:600;color:var(--ink)!important}
 .livesum:empty{display:none}
 @media(prefers-reduced-motion:no-preference){.live .lv:not(.end){animation:blink 1.6s ease-in-out infinite}@keyframes blink{50%{opacity:.45}}}
+.up{color:var(--h);font-size:12px;font-weight:700}.dn{color:var(--red);font-size:12px;font-weight:700}
+.lvt{background:var(--red);color:#fff;border-radius:3px;padding:0 5px;font-size:11px;font-weight:700;vertical-align:1px}
 .cups{border-top:6px solid var(--bvb)}
 .cupcomp{margin-top:26px}
 .cupcomp>h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -203,7 +205,8 @@ tr.opp td{font-weight:700}
 </div></section>
 
 <section class="band" id="tabelle"><div class="wrap">
- <h2>Tabelle, Form und Modellstärke</h2>
+ <h2 id="tTitle">Tabelle, Form und Modellstärke</h2>
+ <p class="livesum" id="tLive"></p>
  <p>Form: die letzten fünf Ligaspiele, das jüngste rechts. Angriff und Abwehr sind die Stärkewerte des Modells gegenüber einem Durchschnittsteam (mehr ist besser), jüngere Spiele zählen stärker. kicker-Ø Elf: Notenschnitt der voraussichtlichen Startelf am kommenden Spieltag (1 ist sehr gut, 6 ungenügend).</p>
  <div class="scroll"><table id="table"></table></div>
 </div></section>
@@ -651,6 +654,7 @@ const tick = async () => {
   try { M = await getJSON(URL_); } catch (e) { timer = setTimeout(tick, 5*60e3); return; }
   if (!Array.isArray(M)) return;
   const now = Date.now(); let live = 0, done = 0, pts = 0, soon = Infinity;
+  const extra = [], lm = new Map();
   for (const m of M) {
     const h = OL[m.team1?.teamName] || m.team1?.teamName, a = OL[m.team2?.teamName] || m.team2?.teamName;
     const g = N.games.find(x => x.home==h && x.away==a); if (!g) continue;
@@ -666,12 +670,18 @@ const tick = async () => {
     else if (lg) { s1 = lg.scoreTeam1; s2 = lg.scoreTeam2; }
     else if (res) { s1 = res.pointsTeam1; s2 = res.pointsTeam2; }
     const p = kp(g.tip[0], g.tip[1], s1, s2);
+    if (!R.some(r => r.h==h && r.a==a)) { extra.push({MD:N.md, h, a, hg:s1, ag:s2}); lm.set(h, fin?"end":"live"); lm.set(a, fin?"end":"live"); }
     if (fin) { done++; pts += p; } else live++;
     const last = lg && lg.goalGetterName ? ` · ${lg.goalGetterName}${lg.matchMinute?` ${lg.matchMinute}.`:""}` : "";
     el.innerHTML = `<span class="lv${fin?" end":""}">${fin?"ENDSTAND":"LIVE"}</span><span class="ls">${s1}:${s2}</span><small>${fin?`Tipp ${g.tip[0]}:${g.tip[1]} · ${p} ${p==1?"Punkt":"Punkte"}`:`Tipp ${g.tip[0]}:${g.tip[1]} · stünde bei ${p} Punkten`}${esc(last)}</small>`;
   }
   const t = new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
   document.getElementById("liveSum").textContent = (done||live) ? `Spieltag live: ${done} von ${N.games.length} Spielen beendet${live?`, ${live} ${live==1?"läuft":"laufen"} gerade`:""}, bisher ${pts} Kicktipp-Punkte. Stand ${t} Uhr.` : "";
+  if (extra.length) {
+    drawTable(R.concat(extra), lm);
+    document.getElementById("tTitle").textContent = live ? "Live-Tabelle" : "Tabelle mit den Ergebnissen des " + N.md + ". Spieltags";
+    document.getElementById("tLive").textContent = `${live ? "Mit den aktuellen Live-Spielständen" : "Mit den Endergebnissen"} des ${N.md}. Spieltags (Stand ${t} Uhr). Pfeile: Plätze gewonnen oder verloren gegenüber vorher.`;
+  }
   const wait = live ? 60e3 : soon < Infinity ? Math.max(60e3, Math.min(soon + 60e3, 30*60e3)) : null;
   if (wait) timer = setTimeout(tick, wait);
 };
@@ -734,8 +744,21 @@ document.getElementById("krows").innerHTML = ST.kicktipp.map((x,i)=>`<div class=
 
 // Tabelle
 const rt = {}; D.ratings.forEach(r=>rt[r.team]=r);
-document.getElementById("table").innerHTML = `<thead><tr><th class="n">#</th><th>Verein</th><th class="n">Sp</th><th class="n">S-U-N</th><th class="n">Tore</th><th class="n">Diff</th><th class="n">Pkt</th><th>Form</th><th class="n">Angriff</th><th class="n">Abwehr</th><th class="n">kicker-Ø Elf</th></tr></thead><tbody>` +
-  table.map((o,i)=>`<tr${o.t=="Dortmund"?' class="bvbrow"':o.t=="M'gladbach"?' class="bmgrow"':''}><td class="n">${i+1}</td><td>${esc(nm(o.t))}</td><td class="n">${o.sp}</td><td class="n">${o.s}-${o.u}-${o.n}</td><td class="n">${o.tf}:${o.ta}</td><td class="n">${o.diff>0?"+":""}${o.diff}</td><td class="n"><b>${o.pkt}</b></td><td>${formHtml(o.t)}</td><td class="n">${rt[o.t].att>0?"+":""}${Math.round(rt[o.t].att*100)}</td><td class="n">${rt[o.t].dfn>0?"+":""}${Math.round(rt[o.t].dfn*100)}</td><td class="n">${(N.grades||{})[o.t]?dec(N.grades[o.t][1]):""}</td></tr>`).join("") + "</tbody>";
+const drawTable = (res, live) => {
+  // res: Ergebnisliste wie R, live: Map Team -> "live" | "end" für Spiele des laufenden Spieltags
+  const L = {};
+  for (const r of res.slice().sort((x,y)=>x.MD-y.MD)) for (const [t,gf,ga] of [[r.h,r.hg,r.ag],[r.a,r.ag,r.hg]]) {
+    const o = L[t] ||= {t, sp:0, s:0, u:0, n:0, tf:0, ta:0, form:[]};
+    o.sp++; o.tf+=gf; o.ta+=ga; const k = gf>ga?"W":gf==ga?"D":"L"; o[k=="W"?"s":k=="D"?"u":"n"]++; o.form.push(k);
+  }
+  const tab = Object.values(L).map(o=>({...o, pkt:o.s*3+o.u, diff:o.tf-o.ta})).sort((a,b)=>b.pkt-a.pkt||b.diff-a.diff||b.tf-a.tf);
+  const fh = o => '<span class="form" aria-label="Form">' + o.form.slice(-5).map(k=>`<i class="f${k}" title="${k=="W"?"Sieg":k=="D"?"Remis":"Niederlage"}"></i>`).join("") + "</span>";
+  const mv = (o,i) => { if (!live) return ""; const d = rank[o.t]-(i+1); return d>0?` <span class="up" title="${d} Plätze besser">▲${d}</span>`:d<0?` <span class="dn" title="${-d} Plätze schlechter">▼${-d}</span>`:""; };
+  const tag = t => live && live.get(t)=="live" ? ' <span class="lvt">live</span>' : "";
+  document.getElementById("table").innerHTML = `<thead><tr><th class="n">#</th><th>Verein</th><th class="n">Sp</th><th class="n">S-U-N</th><th class="n">Tore</th><th class="n">Diff</th><th class="n">Pkt</th><th>Form</th><th class="n">Angriff</th><th class="n">Abwehr</th><th class="n">kicker-Ø Elf</th></tr></thead><tbody>` +
+  tab.map((o,i)=>`<tr${o.t=="Dortmund"?' class="bvbrow"':o.t=="M'gladbach"?' class="bmgrow"':''}><td class="n">${i+1}${mv(o,i)}</td><td>${esc(nm(o.t))}${tag(o.t)}</td><td class="n">${o.sp}</td><td class="n">${o.s}-${o.u}-${o.n}</td><td class="n">${o.tf}:${o.ta}</td><td class="n">${o.diff>0?"+":""}${o.diff}</td><td class="n"><b>${o.pkt}</b></td><td>${fh(o)}</td><td class="n">${rt[o.t].att>0?"+":""}${Math.round(rt[o.t].att*100)}</td><td class="n">${rt[o.t].dfn>0?"+":""}${Math.round(rt[o.t].dfn*100)}</td><td class="n">${(N.grades||{})[o.t]?dec(N.grades[o.t][1]):""}</td></tr>`).join("") + "</tbody>";
+};
+drawTable(R, null);
 document.getElementById("ha").textContent = "Heimteams schießen in dieser Saison rund " + Math.round((D.home_adv-1)*100) + " % mehr Tore";
 }
 </script>
